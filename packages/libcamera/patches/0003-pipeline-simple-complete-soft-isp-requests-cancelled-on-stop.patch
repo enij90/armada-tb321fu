@@ -1,0 +1,31 @@
+From: enij90 <226572015+enij90@users.noreply.github.com>
+Subject: [PATCH] pipeline: simple: complete Software ISP requests cancelled on stop
+
+SoftwareIsp::stop() stops the IPA and then returns the queued output
+buffers as cancelled. conversionOutputDone() completed the buffer, but
+tryCompleteRequest() kept waiting for the IPA metadata, which never comes,
+so the request stayed queued and PipelineHandler::stop() hit
+ASSERT(queuedRequests_.empty()), aborting the process (WirePlumber).
+Do as imageBufferReady() does for cancelled buffers.
+---
+--- a/src/libcamera/pipeline/simple/simple.cpp
++++ b/src/libcamera/pipeline/simple/simple.cpp
+@@ -1020,6 +1020,18 @@
+ 
+ 	/* Complete the buffer and the request. */
+ 	Request *request = buffer->request();
++
++	/*
++	 * A buffer the Software ISP cancels on stop() never gets its metadata:
++	 * the IPA is already stopped. Don't wait for it, or the request stays
++	 * queued and PipelineHandler::stop() asserts.
++	 */
++	if (buffer->metadata().status == FrameMetadata::FrameCancelled) {
++		SimpleFrameInfo *info = frameInfo_.find(request->sequence());
++		if (info)
++			info->metadataRequired = false;
++	}
++
+ 	if (pipe->completeBuffer(request, buffer))
+ 		tryCompleteRequest(request);
+ }

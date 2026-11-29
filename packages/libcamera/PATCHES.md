@@ -13,3 +13,8 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
   source: armada
   upstream: local
   notes: The simple pipeline never touched VBLANK, so the OV13B10 1080p mode stayed at 60 fps (16.6 ms exposure at most) and indoors the AGC sat at full gain. In low light the soft IPA now lengthens the frame down to 30 fps before raising the gain.
+
+- `patches/0003-pipeline-simple-complete-soft-isp-requests-cancelled-on-stop.patch`
+  source: armada
+  upstream: local
+  notes: SoftwareIsp::stop() returns queued output buffers as cancelled after the IPA has stopped; conversionOutputDone() left their requests waiting for metadata that never comes, so PipelineHandler::stop() asserted (queuedRequests_.empty()) and WirePlumber aborted when an app stopped a camera mid-frame. Cancelled buffers no longer wait for metadata, as in imageBufferReady(). Still unfixed upstream after v0.8.0.
