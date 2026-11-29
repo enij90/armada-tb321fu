@@ -1746,7 +1746,7 @@
 		flash-leds = <&pm8550_flash_yellow &pm8550_flash_white>;
 
 		orientation = <1>;
-		rotation = <90>;
+		rotation = <0>;
 
 		port {
 			gc13a0_ep: endpoint {
@@ -1787,7 +1787,7 @@
 		ldo6-supply = <&cam_ldo6_2p78>;
 
 		orientation = <1>;
-		rotation = <90>;
+		rotation = <0>;
 
 		port {
 			sc202cs_ep: endpoint {
@@ -1830,7 +1830,7 @@
 		ldo3-supply = <&cam_ldo3_1p8>;
 
 		orientation = <0>;
-		rotation = <270>;
+		rotation = <0>;
 
 		port {
 			sc820cs_ep: endpoint {
