@@ -29,7 +29,7 @@ env:
 jobs:
   release:
     name: Build and publish
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'armada-os/armada' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:

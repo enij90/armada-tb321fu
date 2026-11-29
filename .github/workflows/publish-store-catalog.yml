@@ -23,6 +23,7 @@ env:
 
 jobs:
   publish:
+    if: github.repository == 'armada-os/armada'
     name: Upload to R2
     runs-on: ubuntu-24.04-arm
     steps:
