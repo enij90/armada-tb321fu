@@ -5,6 +5,9 @@ cosign.key
 __pycache__/
 *.pyc
 
+# Copied in from decky/shared by each plugin build
+decky/*/src/armada-apps/
+decky/*/py_modules/armada_apps/
 
 # Local copy of the TB321FU firmware tarball (proprietary, never commit)
 build_files/firmware-lenovo-tb321fu-*.tar.gz
