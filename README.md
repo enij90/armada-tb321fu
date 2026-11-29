@@ -68,20 +68,17 @@ It is not supported by the Armada project: please report problems here, not upst
 
 This update:
 
-- **Flip Screen** in Armada Control: turns Game Mode upside down, for controllers that hold
-  the tablet the other way round. Touch, pen and gyro turn with it when Game Mode restarts.
-- **USB-C displays:** a picture scaled up to the monitor (for example the 1080p UI on a
-  1440p monitor) no longer shows a broken column in the middle.
-- **Armada upstream updates up to November 25:**
-  - hardware video decoding through VA-API, also in Flatpak apps;
-  - the Steam overlay works in Vulkan and Proton games in Desktop Mode;
-  - the default login mode (Game Mode or Desktop) is respected at boot;
-  - WireGuard VPN support;
-  - Decky Loader bundles only stable releases;
-  - FEX 2611.1.
+- **Cameras in apps:** camera apps (for example GNOME Snapshot from Flathub) list all three
+  cameras, and pictures are upright. Stopping or switching a camera no longer freezes the app.
+- **Armada upstream updates up to November 28:**
+  - the Armada Store reads its app list online, so apps are added without an OS update;
+  - emulators, frontends and their setup move to a new plugin, Armada Emulation;
+  - the Store installs Proton builds (GE-Proton, DroidDeck Proton) and Turnip drivers.
 
-Previous update (November 18): the long-side USB-C port runs at USB 3 speed, HDR, DSC and
-HBR3 on USB-C displays, Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed in the
+Previous updates: November 26, Flip Screen in Armada Control, the broken column on scaled
+USB-C displays fixed, hardware video decoding through VA-API and WireGuard VPN support;
+November 18, the long-side USB-C port at USB 3 speed, HDR, DSC and HBR3 on USB-C displays,
+Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed in the
 [releases](https://github.com/enij90/armada-tb321fu/releases).
 
 ## Known issues
