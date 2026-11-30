@@ -1,11 +1,13 @@
 [Unit]
-Description=Lenovo TB321FU: charge to full (drop the 70-80% limit left by Android)
+Description=Lenovo TB321FU: keep the battery charge limit across reboots
 ConditionFirmware=device-tree-compatible(lenovo,tb321fu)
 Before=upower.service
 
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 ExecStart=/usr/libexec/tb321fu/charge-limit
+ExecStop=/usr/libexec/tb321fu/charge-limit save
 
 [Install]
 WantedBy=multi-user.target

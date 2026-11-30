@@ -1,0 +1,65 @@
+From: Armada <noreply@armada.local>
+Subject: [PATCH] power: supply: qcom_battmgr: TB321FU not charging at the charge limit
+
+Once the charge control end threshold stops the charge, the TB321FU
+firmware keeps reporting the battery as charging while it sits at the
+limit with no current, so UPower, KDE and Steam show it charging. When a
+limit below 100% is set, the capacity is at or above the start threshold
+and no charge current flows, report not charging instead.
+---
+--- a/drivers/power/supply/qcom_battmgr.c
++++ b/drivers/power/supply/qcom_battmgr.c
+@@ -333,6 +333,7 @@
+ 
+ 	/* Firmware that reports the battery current negative while charging */
+ 	bool invert_current;
++	bool limit_not_charging;
+ 	u32 hq_value;
+ 
+ 	int error;
+@@ -526,6 +527,27 @@
+ 	return ret;
+ }
+ 
++/*
++ * The TB321FU firmware keeps reporting "charging" once a charge limit
++ * stops the charge: the battery sits at the end threshold with no current.
++ * Report that as not charging, like a battery held at its limit.
++ */
++static bool qcom_battmgr_bat_held_at_limit(struct qcom_battmgr *battmgr)
++{
++	unsigned int end = battmgr->info.charge_ctrl_end;
++
++	if (!battmgr->limit_not_charging || !end || end >= 100)
++		return false;
++
++	if (qcom_battmgr_bat_sm8350_update(battmgr, POWER_SUPPLY_PROP_CAPACITY) ||
++	    qcom_battmgr_bat_sm8350_update(battmgr, POWER_SUPPLY_PROP_CURRENT_NOW))
++		return false;
++
++	return battmgr->status.percent != (unsigned int)-1 &&
++	       battmgr->status.percent >= battmgr->info.charge_ctrl_start &&
++	       battmgr->status.current_now < 100000;
++}
++
+ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
+ 					 enum power_supply_property psp,
+ 					 union power_supply_propval *val)
+@@ -548,6 +570,9 @@
+ 	switch (psp) {
+ 	case POWER_SUPPLY_PROP_STATUS:
+ 		val->intval = battmgr->status.status;
++		if (val->intval == POWER_SUPPLY_STATUS_CHARGING &&
++		    qcom_battmgr_bat_held_at_limit(battmgr))
++			val->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
+ 		break;
+ 	case POWER_SUPPLY_PROP_CHARGE_TYPE:
+ 		val->intval = battmgr->info.charge_type;
+@@ -1824,6 +1849,7 @@
+ 	 * while charging: UPower then shows a charging tablet as discharging.
+ 	 */
+ 	battmgr->invert_current = of_machine_is_compatible("lenovo,tb321fu");
++	battmgr->limit_not_charging = of_machine_is_compatible("lenovo,tb321fu");
+ 
+ 	ret = qcom_battmgr_charge_control_thresholds_init(battmgr);
+ 	if (ret < 0)

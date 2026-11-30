@@ -511,6 +511,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0904-power-supply-qcom-battmgr-report-charge-threshold-set-failures.patch`
   source: armada
   upstream: local
+- `patches/0905-power-supply-qcom-battmgr-tb321fu-lenovo-charge-properties.patch`
+  source: armada
+  upstream: local
 - `patches/0910-firmware-qcom-scm-allow-QSEECOM-on-OpenABL-s-platforms.patch`
   source: https://github.com/OpenHandheldCollective/OpenABL/blob/8f09253f8f93e7d9ff0b5baf3bda87976f0c54ac/Linux/0001-firmware-qcom-scm-allow-QSEECOM-on-OpenABL-s-platforms.patch
   upstream: unknown
@@ -1035,6 +1038,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: armada
   upstream: not yet sent
   notes: Fix for 0845. DP >= 1.2 controllers run in SDE_PERIPH_UPDATE flush mode and only send updated SDPs on a DPU peripheral flush, which the DPU requested only for YUV 4:2:0 and DSC. The HDR metadata SDP (and BT.2020 VSC) were written but never sent (tester monitor OSD: EOTF none with HDR on). The flush is now also requested for HDR metadata, BT.2020 colorimetry and the YCbCr test output.
+- `patches/0856-power-supply-qcom-battmgr-tb321fu-not-charging-at-the-charge-limit.patch`
+  source: armada
+  upstream: local
 
 - `patches/0857-drm-msm-dpu-preload-seven-pixels-in-the-qseed-3-3-scaler-without-rotation.patch`
   source: armada

@@ -91,8 +91,7 @@ Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed in the
 - Camera image quality is not tuned yet: the second rear camera is a macro camera and is
   blurry at a distance, and the OV13B10 sensor shows line corruption in RAW at 60 and 120 fps.
 - Steam's battery charge limit (Settings → Power): when you change it, the level where
-  charging starts again is only updated at the next restart. While charging is held at the
-  limit, Steam still shows the tablet as charging.
+  charging starts again is only updated at the next restart.
 
 ## Installation
 

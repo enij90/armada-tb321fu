@@ -1,9 +1,21 @@
 #!/bin/bash
 # The battery firmware keeps the charge limit Android last set (70-80% from
 # Lenovo battery care) and puts it back on every boot, some time after the
-# battery shows up. Charge to full instead: keep writing until it holds twice.
-# UPower starts after this, so its charge threshold still applies when on.
+# battery shows up, so a limit set from Linux (KDE, Steam) does not survive a
+# reboot on its own. "save" (at shutdown) stores the thresholds in use; at boot
+# they are written back, or 100/95 (charge to full) when nothing was saved.
+# Keep writing until they hold twice.
 B=/sys/class/power_supply/battery
+SAVED=/var/lib/tb321fu/charge-thresholds
+
+if [ "$1" = save ]; then
+    end=$(cat $B/charge_control_end_threshold 2>/dev/null) || exit 0
+    start=$(cat $B/charge_control_start_threshold 2>/dev/null) || exit 0
+    mkdir -p "${SAVED%/*}"
+    echo "$end $start" > "$SAVED"
+    exit 0
+fi
+
 # Lenovo battery protection (the Android setting, start*1000+end, e.g. 70080)
 # is a separate charger firmware property that also survives flashing:
 # put it back to the 95/100 it has when never enabled.
@@ -13,19 +25,25 @@ for p in lenovo_protection_setting lenovo_protection_setting_eu; do
     echo "$p was $v, resetting to 95100"
     echo 95100 > $B/$p || echo "$p: reset failed" >&2
 done
+
+end=100 start=95
+if read -r e s < "$SAVED" 2>/dev/null &&
+   [[ $e =~ ^[0-9]+$ && $s =~ ^[0-9]+$ ]] && [ "$e" -le 100 ] && [ "$s" -lt "$e" ]; then
+    end=$e start=$s
+fi
 held=0
 for _ in $(seq 60); do
-    if [ "$(cat $B/charge_control_end_threshold 2>/dev/null)" = 100 ] &&
-       [ "$(cat $B/charge_control_start_threshold 2>/dev/null)" = 95 ]; then
+    if [ "$(cat $B/charge_control_end_threshold 2>/dev/null)" = $end ] &&
+       [ "$(cat $B/charge_control_start_threshold 2>/dev/null)" = $start ]; then
         held=$((held + 1))
         [ $held -ge 2 ] && exit 0
     else
         held=0
         # End first: the firmware rejects a start above the current end.
-        echo 100 > $B/charge_control_end_threshold 2>/dev/null &&
-            echo 95 > $B/charge_control_start_threshold 2>/dev/null
+        echo $end > $B/charge_control_end_threshold 2>/dev/null &&
+            echo $start > $B/charge_control_start_threshold 2>/dev/null
     fi
     sleep 2
 done
-echo "charge limit did not hold" >&2
+echo "charge limit $end/$start did not hold" >&2
 exit 1
