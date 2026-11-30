@@ -40,10 +40,10 @@ index 5823d0794..5cb11f123 100644
  obj-$(CONFIG_REGULATOR_WM831X) += wm831x-ldo.o
 diff --git a/drivers/regulator/wl2868c-regulator.c b/drivers/regulator/wl2868c-regulator.c
 new file mode 100755
-index 000000000..daf4cc60a
+index 000000000..7328d9a5d
 --- /dev/null
 +++ b/drivers/regulator/wl2868c-regulator.c
-@@ -0,0 +1,412 @@
+@@ -0,0 +1,439 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Will Semiconductor WL2868C 7-channel camera LDO regulator.
@@ -383,6 +383,33 @@ index 000000000..daf4cc60a
 +	}
 +
 +	ret = wl2868c_read_with_retry(dev, wl2868c->regmap, 0x00, &id0);
++	if (ret) {
++		/*
++		 * TB321FU units ship with either an ET5907 at 0x35 or a
++		 * WL2868C at 0x2f, behind the same enable GPIO (stock Kirby
++		 * DT lists both). If nothing answers at the DT address, try
++		 * the other chip before giving up.
++		 */
++		unsigned short alt = client->addr == 0x35 ? 0x2f : 0x35;
++		struct i2c_client *alt_client;
++		struct regmap *alt_regmap;
++
++		alt_client = devm_i2c_new_dummy_device(dev, client->adapter, alt);
++		if (!IS_ERR(alt_client)) {
++			alt_regmap = devm_regmap_init_i2c(alt_client,
++							  &wl2868c_regmap_config);
++			if (!IS_ERR(alt_regmap) &&
++			    !wl2868c_read_with_retry(dev, alt_regmap, 0x00, &id0)) {
++				wl2868c->regmap = alt_regmap;
++				wl2868c->chip = alt == 0x2f ? &wl2868c_chip :
++							      &et5907_chip;
++				dev_info(dev, "no chip at 0x%02x, using %s at 0x%02x (id0 0x%02x)\n",
++					 client->addr, wl2868c->chip->name,
++					 alt, id0);
++				ret = 0;
++			}
++		}
++	}
 +	if (ret) {
 +		dev_warn(dev,
 +			 "failed to read device id0: %d; registering regulators for power-sequence test\n",
