@@ -18,3 +18,8 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
   source: armada
   upstream: local
   notes: SoftwareIsp::stop() returns queued output buffers as cancelled after the IPA has stopped; conversionOutputDone() left their requests waiting for metadata that never comes, so PipelineHandler::stop() asserted (queuedRequests_.empty()) and WirePlumber aborted when an app stopped a camera mid-frame. Cancelled buffers no longer wait for metadata, as in imageBufferReady(). Still unfixed upstream after v0.8.0.
+
+- `patches/0004-ipa-simple-add-the-lenovo-tb321fu-sensor-tuning-files.patch`
+  source: armada
+  upstream: local
+  notes: Black level and colour correction matrices for the five TB321FU camera modules (TXD ov13b10/sc820cs, LCE gc13a0/s5k4h7/sc202cs), read from the tablet's Android tuning files (demuxblklevel14_bps group 1, cc14_ipe group 4, indoor lux band). The soft ISP 0.7.1 reads only BlackLevel and Ccm from them. s5k4h7 has no kernel driver yet.

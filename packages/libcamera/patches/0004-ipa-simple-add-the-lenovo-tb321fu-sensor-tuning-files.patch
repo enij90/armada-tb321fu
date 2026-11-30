@@ -1,0 +1,244 @@
+From 514fba082e221bdb59c5cbdcdc11011a711f74f4 Mon Sep 17 00:00:00 2001
+From: enij90 <226572015+enij90@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 15:14:38 +0100
+Subject: [PATCH] ipa: simple: add the Lenovo TB321FU sensor tuning files
+
+Black level and colour correction matrices for the five TB321FU camera modules (ov13b10, gc13a0, sc820cs, s5k4h7, sc202cs), taken from the tablet's own Android camera tuning (cc14_ipe, indoor lux band).
+---
+ src/ipa/simple/data/gc13a0.yaml  | 35 ++++++++++++++++++++++++++++++++
+ src/ipa/simple/data/meson.build  |  5 +++++
+ src/ipa/simple/data/ov13b10.yaml | 35 ++++++++++++++++++++++++++++++++
+ src/ipa/simple/data/s5k4h7.yaml  | 35 ++++++++++++++++++++++++++++++++
+ src/ipa/simple/data/sc202cs.yaml | 35 ++++++++++++++++++++++++++++++++
+ src/ipa/simple/data/sc820cs.yaml | 35 ++++++++++++++++++++++++++++++++
+ 6 files changed, 180 insertions(+)
+ create mode 100644 src/ipa/simple/data/gc13a0.yaml
+ create mode 100644 src/ipa/simple/data/ov13b10.yaml
+ create mode 100644 src/ipa/simple/data/s5k4h7.yaml
+ create mode 100644 src/ipa/simple/data/sc202cs.yaml
+ create mode 100644 src/ipa/simple/data/sc820cs.yaml
+
+diff --git a/src/ipa/simple/data/gc13a0.yaml b/src/ipa/simple/data/gc13a0.yaml
+new file mode 100644
+index 0000000..6016cd2
+--- /dev/null
++++ b/src/ipa/simple/data/gc13a0.yaml
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: CC0-1.0
++%YAML 1.1
++---
++# TB321FU gc13a0: black level and colour correction measured from the
++# stock Android camera tuning.
++version: 1
++algorithms:
++  - BlackLevel:
++      blackLevel: 3584
++  - Awb:
++  - Ccm:
++      ccms:
++        - ct: 2600
++          ccm: [ 2.6618, -2.4493, 0.7875,
++                 -0.4163, 1.0959, 0.3205,
++                 -0.1942, -1.7727, 2.9669 ]
++        - ct: 3000
++          ccm: [ 1.5670, -0.7560, 0.1890,
++                 -0.2174, 1.1228, 0.0945,
++                 0.0000, -1.2285, 2.2285 ]
++        - ct: 4000
++          ccm: [ 2.0200, -0.6800, -0.3400,
++                 -0.2550, 1.3825, -0.1275,
++                 0.0298, -0.7650, 1.7352 ]
++        - ct: 5000
++          ccm: [ 1.6450, -0.7740, 0.1290,
++                 -0.2150, 1.4137, -0.1987,
++                 0.0172, -0.8772, 1.8600 ]
++        - ct: 6000
++          ccm: [ 2.1025, -0.8400, -0.2625,
++                 -0.1575, 1.4725, -0.3150,
++                 0.0840, -0.7350, 1.6510 ]
++  - Adjust:
++  - Agc:
++...
+diff --git a/src/ipa/simple/data/meson.build b/src/ipa/simple/data/meson.build
+index 92795ee..9e97bda 100644
+--- a/src/ipa/simple/data/meson.build
++++ b/src/ipa/simple/data/meson.build
+@@ -1,6 +1,11 @@
+ # SPDX-License-Identifier: CC0-1.0
+ 
+ conf_files = files([
++    'gc13a0.yaml',
++    'ov13b10.yaml',
++    's5k4h7.yaml',
++    'sc202cs.yaml',
++    'sc820cs.yaml',
+     'uncalibrated.yaml',
+ ])
+ 
+diff --git a/src/ipa/simple/data/ov13b10.yaml b/src/ipa/simple/data/ov13b10.yaml
+new file mode 100644
+index 0000000..df1d1bb
+--- /dev/null
++++ b/src/ipa/simple/data/ov13b10.yaml
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: CC0-1.0
++%YAML 1.1
++---
++# TB321FU ov13b10: black level and colour correction measured from the
++# stock Android camera tuning.
++version: 1
++algorithms:
++  - BlackLevel:
++      blackLevel: 4096
++  - Awb:
++  - Ccm:
++      ccms:
++        - ct: 2300
++          ccm: [ 2.0231, -1.1264, 0.1033,
++                 -0.1207, 1.2711, -0.1505,
++                 -0.0710, -0.9508, 2.0218 ]
++        - ct: 3000
++          ccm: [ 2.0231, -1.1264, 0.1033,
++                 -0.1807, 1.2011, -0.0205,
++                 -0.0710, -0.9508, 2.0218 ]
++        - ct: 3950
++          ccm: [ 1.7565, -0.8542, 0.0977,
++                 -0.1207, 1.1783, -0.0576,
++                 0.0225, -0.8109, 1.7884 ]
++        - ct: 5000
++          ccm: [ 1.8217, -0.9140, 0.0923,
++                 -0.0790, 1.2066, -0.1276,
++                 0.0302, -0.7599, 1.7297 ]
++        - ct: 6400
++          ccm: [ 1.8217, -0.9140, 0.0923,
++                 -0.0490, 1.1066, -0.0576,
++                 0.0302, -0.7599, 1.7297 ]
++  - Adjust:
++  - Agc:
++...
+diff --git a/src/ipa/simple/data/s5k4h7.yaml b/src/ipa/simple/data/s5k4h7.yaml
+new file mode 100644
+index 0000000..b55fd55
+--- /dev/null
++++ b/src/ipa/simple/data/s5k4h7.yaml
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: CC0-1.0
++%YAML 1.1
++---
++# TB321FU s5k4h7: black level and colour correction measured from the
++# stock Android camera tuning.
++version: 1
++algorithms:
++  - BlackLevel:
++      blackLevel: 4000
++  - Awb:
++  - Ccm:
++      ccms:
++        - ct: 2250
++          ccm: [ 1.7391, -0.7351, -0.0040,
++                 -0.4120, 1.5751, -0.1632,
++                 -0.4604, -0.6339, 2.0943 ]
++        - ct: 2900
++          ccm: [ 1.8720, -0.8167, -0.0553,
++                 -0.2745, 1.4627, -0.1882,
++                 -0.1995, -0.7251, 1.9246 ]
++        - ct: 3800
++          ccm: [ 1.8735, -0.8575, -0.0160,
++                 -0.2356, 1.5536, -0.3180,
++                 -0.0320, -0.8349, 1.8668 ]
++        - ct: 4900
++          ccm: [ 1.8918, -0.7116, -0.1802,
++                 -0.2090, 1.5651, -0.3561,
++                 -0.0460, -0.6425, 1.6885 ]
++        - ct: 6250
++          ccm: [ 1.9408, -0.7612, -0.1796,
++                 -0.2056, 1.6403, -0.4348,
++                 -0.0332, -0.6323, 1.6656 ]
++  - Adjust:
++  - Agc:
++...
+diff --git a/src/ipa/simple/data/sc202cs.yaml b/src/ipa/simple/data/sc202cs.yaml
+new file mode 100644
+index 0000000..27d5e61
+--- /dev/null
++++ b/src/ipa/simple/data/sc202cs.yaml
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: CC0-1.0
++%YAML 1.1
++---
++# TB321FU sc202cs: black level and colour correction measured from the
++# stock Android camera tuning.
++version: 1
++algorithms:
++  - BlackLevel:
++      blackLevel: 4175
++  - Awb:
++  - Ccm:
++      ccms:
++        - ct: 2250
++          ccm: [ 2.0841, -1.5328, 0.2487,
++                 -0.3196, 1.3160, 0.0036,
++                 -0.3026, -1.1454, 2.4480 ]
++        - ct: 2900
++          ccm: [ 2.0841, -1.3328, 0.2487,
++                 -0.3196, 1.3160, 0.0036,
++                 -0.3026, -1.1454, 2.4480 ]
++        - ct: 4050
++          ccm: [ 1.9024, -0.9347, 0.0323,
++                 -0.2800, 1.3300, -0.0500,
++                 -0.1524, -0.8668, 2.0192 ]
++        - ct: 4900
++          ccm: [ 2.3338, -1.4062, 0.0725,
++                 -0.1714, 1.4286, -0.2573,
++                 0.0071, -1.0508, 2.0438 ]
++        - ct: 6250
++          ccm: [ 1.9338, -1.1062, 0.1725,
++                 -0.1714, 1.2286, -0.0573,
++                 0.0071, -0.6508, 1.6438 ]
++  - Adjust:
++  - Agc:
++...
+diff --git a/src/ipa/simple/data/sc820cs.yaml b/src/ipa/simple/data/sc820cs.yaml
+new file mode 100644
+index 0000000..0135b6c
+--- /dev/null
++++ b/src/ipa/simple/data/sc820cs.yaml
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: CC0-1.0
++%YAML 1.1
++---
++# TB321FU sc820cs: black level and colour correction measured from the
++# stock Android camera tuning.
++version: 1
++algorithms:
++  - BlackLevel:
++      blackLevel: 3348
++  - Awb:
++  - Ccm:
++      ccms:
++        - ct: 2400
++          ccm: [ 2.0867, -1.4248, 0.3380,
++                 -0.4160, 1.3389, 0.0771,
++                 -0.5270, -1.1764, 2.7033 ]
++        - ct: 2950
++          ccm: [ 2.2785, -1.3146, 0.0362,
++                 -0.2276, 1.4269, -0.1993,
++                 -0.1963, -1.1231, 2.3194 ]
++        - ct: 4050
++          ccm: [ 2.1035, -1.4234, 0.3199,
++                 -0.2813, 1.4068, -0.1255,
++                 -0.0823, -0.8861, 1.9683 ]
++        - ct: 5000
++          ccm: [ 2.1129, -1.1728, 0.0599,
++                 -0.1240, 1.2537, -0.1297,
++                 -0.0169, -0.8470, 1.8640 ]
++        - ct: 6200
++          ccm: [ 2.3352, -1.0706, -0.2646,
++                 -0.1209, 1.3639, -0.2430,
++                 0.0278, -0.6642, 1.6460 ]
++  - Adjust:
++  - Agc:
++...
+-- 
+2.53.0
+
