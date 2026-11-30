@@ -928,6 +928,19 @@
 	firmware-name = "qcom/sm8650/lenovo/tb321fu/gen70900_zap.mbn";
 };
 
+/*
+ * 903 MHz at TURBO: top GPU level of the stock Android table for this SKU
+ * (SM8650-AB, feature code 2: same frequency, corner, DDR vote and ACD level).
+ */
+&gpu_opp_table {
+	opp-903000000 {
+		opp-hz = /bits/ 64 <903000000>;
+		opp-level = <RPMH_REGULATOR_LEVEL_TURBO>;
+		opp-peak-kBps = <16500000>;
+		qcom,opp-acd-level = <0x882a5ffd>;
+	};
+};
+
 &lpass_tlmm {
 	lpi_tdm1_active: lpi-tdm1-active-state {
 		clk-pins {

@@ -19,7 +19,7 @@ It is not supported by the Armada project: please report problems here, not upst
 | Display, 1600×2560, 60/90/120/144/165 Hz, landscape, BOE or CSOT panel | ✅ |
 | Variable refresh rate (VRR), 40–165 Hz (60–165 Hz on CSOT) | ✅ |
 | Touchscreen | ✅ |
-| GPU (Adreno 750, Turnip/Freedreno) | ✅ |
+| GPU (Adreno 750, Turnip/Freedreno), up to 903 MHz like on Android | ✅ |
 | Hardware video decoding (iris), also in Steam Remote Play | ✅ |
 | Speakers (2× AW882xx) | ✅ |
 | Internal microphones | ✅ |
