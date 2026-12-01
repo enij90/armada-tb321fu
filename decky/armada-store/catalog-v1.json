@@ -258,6 +258,21 @@
       }
     },
     {
+      "id": "armada-proton",
+      "name": "Armada Proton",
+      "summary": "Proton Experimental with Armada's ARM64 fixes",
+      "category": "proton",
+      "icon": "",
+      "install": {
+        "type": "proton",
+        "releases": "https://api.github.com/repos/armada-os/armada-proton/releases/latest",
+        "asset": "^armada-proton\\.tar\\.gz$",
+        "checksum": "^armada-proton\\.tar\\.gz\\.sha256$",
+        "path": "armada-proton",
+        "version": "^v(.+)$"
+      }
+    },
+    {
       "id": "droiddeck-proton",
       "name": "DroidDeck Proton",
       "summary": "GE-Proton for ARM64 with Valve bleeding-edge Wine and DroidDeck fixes",
@@ -283,6 +298,21 @@
         "asset": "^GE-Proton[0-9]+-[0-9]+-aarch64\\.tar\\.gz$",
         "checksum": "^GE-Proton[0-9]+-[0-9]+-aarch64\\.sha512sum$",
         "version": "^GE-Proton(.+)$"
+      }
+    },
+    {
+      "id": "armada-turnip",
+      "name": "Armada Experimental Turnip",
+      "summary": "Turnip from Mesa main with Armada's experimental patches",
+      "category": "turnip",
+      "icon": "",
+      "install": {
+        "type": "turnip",
+        "releases": "https://api.github.com/repos/armada-os/armada-turnip/releases/latest",
+        "asset": "^armada-turnip\\.zip$",
+        "checksum": "^armada-turnip\\.zip\\.sha256$",
+        "path": "armada-turnip",
+        "version": "^v(.+)$"
       }
     },
     {
