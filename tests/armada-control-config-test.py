@@ -27,12 +27,12 @@ INITIAL_KEYS = {
     "nativeResolution",
 }
 PROFILES_KEYS = {"power", "powerDefaults", "freqLimits"}
-CONTROLLER_KEYS = {"controllerType", "controllerTypes", "calibratedAt", "hasCalibration", "gyro", "screenFlip"}
+CONTROLLER_KEYS = {"controllerType", "controllerTypes", "calibratedAt", "hasCalibration", "gyro"}
 DEVICE_KEYS = {"panelCalibrationSupported", "chargingFanPwm", "chargingFanSupported"}
 EXPERIMENTAL_KEYS = {
     "bottomScreenSupported", "bottomScreenEnabled", "bottomScreenBrightnessSupported",
     "bottomScreenActive", "bottomScreenBrightness",
-    "swipeGesturesEnabled", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
+    "swipeGesturesEnabled", "screenFlip", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
 }
 ABOUT_KEYS = {"osVersion", "ablVersion", "sshEnabled"}
 
@@ -105,11 +105,11 @@ class ConfigLoadingTest(unittest.TestCase):
     def test_section_builders_only_read_their_own_settings(self):
         cases = (
             (config.build_profiles_config, PROFILES_KEYS, {"device_env", "freq_limits", "parse_power", "factory_power_defaults"}),
-            (config.build_controller_config, CONTROLLER_KEYS, {"device_env", "controller_type", "calibration_metadata", "inputplumber_targets", "gyro_state", "screen_flip_state"}),
+            (config.build_controller_config, CONTROLLER_KEYS, {"device_env", "controller_type", "calibration_metadata", "inputplumber_targets", "gyro_state"}),
             (config.build_device_config, DEVICE_KEYS, {"parse_power", "charging_fan_supported", "panel_calibration"}),
             (config.build_experimental_config, EXPERIMENTAL_KEYS, {
                 "device_env", "bottom_screen_status", "bottom_screen_enabled",
-                "swipe_gestures_enabled", "mtp_enabled", "desktop_mode", "desktop_modes", "sleep_modes",
+                "swipe_gestures_enabled", "screen_flip_state", "mtp_enabled", "desktop_mode", "desktop_modes", "sleep_modes",
             }),
             (config.build_about_config, ABOUT_KEYS, {"os_version", "abl_version", "ssh_enabled"}),
         )

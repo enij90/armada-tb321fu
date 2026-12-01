@@ -70,7 +70,6 @@ def build_controller_config(env=None):
     return {
         "controllerType": controller_type(),
         "gyro": gyro_state(),
-        "screenFlip": screen_flip_state(),
         **calibration_metadata(),
         "controllerTypes": [
             {"data": key, "label": CONTROLLER_TYPES[key]} for key in inputplumber_targets(env)
@@ -103,6 +102,7 @@ def build_experimental_config(env=None):
         "bottomScreenActive": secondary["active"],
         "bottomScreenBrightness": secondary["brightness"],
         "swipeGesturesEnabled": swipe_gestures_enabled(),
+        "screenFlip": screen_flip_state(),
         "mtpEnabled": mtp_enabled(),
         "desktopMode": desktop_mode(),
         "desktopModes": desktop_modes(),

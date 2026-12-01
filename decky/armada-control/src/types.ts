@@ -207,6 +207,7 @@ export interface ExperimentalConfig {
   bottomScreenActive: boolean;
   bottomScreenBrightness: number;
   swipeGesturesEnabled: boolean;
+  screenFlip?: { supported: boolean; flipped: boolean };
   mtpEnabled: boolean;
   desktopMode: string;
   desktopModes: DropdownChoice[];
@@ -216,7 +217,6 @@ export interface ExperimentalConfig {
 
 export interface ControllerConfig {
   gyro: { supported: boolean; enabled: boolean; orientation: GyroOrientation };
-  screenFlip?: { supported: boolean; flipped: boolean };
   controllerType: string;
   controllerTypes: DropdownChoice[];
   calibratedAt: string | null;

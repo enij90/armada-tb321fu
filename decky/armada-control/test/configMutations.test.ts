@@ -103,7 +103,6 @@ test("loaded Controller state distinguishes calibration dates and gates gyro con
     "@decky/api": {}, "@decky/ui": { PanelSection: "Section" },
     react: { useState: () => [false, () => {}], useRef: (current: any) => ({ current }) },
     "../backend": { setGyroOrientation: async (value: string) => { orientations.push(value); return value; } }, "../components/Calibration": {},
-    "../components/ArmadaModalRoot": {}, "../components/modalFocusView": {},
     "../components/widgets": { ButtonRow: "Button", ReadOnlyRow: "ReadOnly", SelectEdit: "Select", ToggleRow: "Toggle", SectionDescription: "Description" },
     "../i18n": { t: (key: string) => key, translateLabel: (text: string) => text, getCurrentLocale: () => "en" },
     "../lib/configMutation": { createConfigMutation, markConfigFieldChange },
@@ -115,10 +114,7 @@ test("loaded Controller state distinguishes calibration dates and gates gyro con
     assert.equal(rows.find(row => row.type === "ReadOnly").props.description, expected);
     assert.equal(rows.some(row => row.props?.label === "settings.enableGyro"), gyroSupported);
     assert.equal(rows.some(row => row.props?.label === "settings.gyroOrientation"), false);
-    assert.equal(rows.some(row => row.props?.label === "settings.screenFlip"), false);
   }
-  const flipRows = elements(Controller({ config: { gyro: { supported: false }, screenFlip: { supported: true, flipped: true } }, setConfig: () => {} }));
-  assert.equal(flipRows.find(row => row.props?.label === "settings.screenFlip")?.props.value, true);
   const rows = elements(Controller({ config: { gyro: { supported: true, enabled: true, orientation: "custom" } }, setConfig: () => {} }));
   const orientation = rows.find(row => row.props?.label === "settings.gyroOrientation");
   assert.deepEqual(Array.from(orientation.props.options, (option: any) => option.data), ["default", "pitch-roll", "pitch-yaw", "roll-yaw", "custom"]);

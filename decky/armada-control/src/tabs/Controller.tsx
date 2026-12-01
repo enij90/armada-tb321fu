@@ -2,9 +2,7 @@ import { toaster } from "@decky/api";
 import { useRef, useState } from "react";
 import { PanelSection } from "@decky/ui";
 import type { Dispatch, SetStateAction } from "react";
-import { getControllerConfig, restartGameMode, setGyroEnabled as applyGyroEnabled, setGyroOrientation as applyGyroOrientation, setControllerType as applyControllerType, setScreenFlip as applyScreenFlip } from "../backend";
-import { ArmadaConfirmModal } from "../components/ArmadaModalRoot";
-import { showArmadaModal } from "../components/modalFocusView";
+import { getControllerConfig, setGyroEnabled as applyGyroEnabled, setGyroOrientation as applyGyroOrientation, setControllerType as applyControllerType } from "../backend";
 import { openCalibration } from "../components/Calibration";
 import { ButtonRow, ReadOnlyRow, SectionDescription, SelectEdit, ToggleRow } from "../components/widgets";
 import { getCurrentLocale, t, translateLabel } from "../i18n";
@@ -37,34 +35,6 @@ export function Controller({ config, setConfig }: {
   const setGyroEnabled = (enabled: boolean) => updateGyro({ ...config.gyro, enabled }, saveGyro);
   const setGyroOrientation = (orientation: GyroOrientation) => updateGyro({ ...config.gyro, orientation }, saveGyroOrientation);
   const setControllerType = (value: string) => saveControllerType(config, setConfig, value);
-  const [screenFlipSaving, setScreenFlipSaving] = useState(false);
-  // Flipping also reverses the gyro, so both fields come back from the backend.
-  const setScreenFlip = async (flipped: boolean) => {
-    if (screenFlipSaving || gyroPending.current || flipped === config.screenFlip?.flipped) return;
-    setScreenFlipSaving(true);
-    try {
-      const applied = await applyScreenFlip(flipped);
-      markConfigFieldChange(setConfig, "screenFlip");
-      markConfigFieldChange(setConfig, "gyro");
-      setConfig((current) => (current
-        ? { ...current, screenFlip: { supported: true, flipped: applied.flipped }, gyro: applied.gyro }
-        : current));
-      showArmadaModal(
-        <ArmadaConfirmModal
-          title={t("compatibility.restartGameMode")}
-          description={t("compatibility.restartGameModeDescription")}
-          confirmText={t("compatibility.restartGameMode")}
-          cancelText={t("common.later")}
-          closeBeforeConfirm
-          onConfirm={() => { void restartGameMode(); }}
-        />,
-      );
-    } catch (error) {
-      toaster.toast({ title: t("settings.screenFlipError"), body: String(error) });
-    } finally {
-      setScreenFlipSaving(false);
-    }
-  };
   const calibratedAt = config.calibratedAt ? new Date(config.calibratedAt) : null;
   const calibratedDate = calibratedAt && Number.isFinite(calibratedAt.getTime())
     ? new Intl.DateTimeFormat(getCurrentLocale(), { dateStyle: "medium" }).format(calibratedAt)
@@ -103,16 +73,6 @@ export function Controller({ config, setConfig }: {
           disabled={gyroSaving}
           onChange={setGyroOrientation}
         /> : null}
-      </PanelSection> : null}
-      {config.screenFlip?.supported ? <PanelSection title={t("settings.screenFlip")}>
-        <ToggleRow
-          bottomSeparator="none"
-          label={t("settings.screenFlip")}
-          description={t("settings.screenFlipDescription")}
-          value={config.screenFlip.flipped}
-          disabled={screenFlipSaving || gyroSaving}
-          onChange={setScreenFlip}
-        />
       </PanelSection> : null}
     </>
   );

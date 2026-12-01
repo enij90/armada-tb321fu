@@ -6,14 +6,18 @@ import type { Dispatch, SetStateAction } from "react";
 import {
   getBottomScreenActive,
   getConfig,
+  restartGameMode,
   setBottomScreenBrightness as applyBottomScreenBrightness,
   setBottomScreenEnabled as applyBottomScreenEnabled,
   setDesktopMode as applyDesktopMode,
   setMtpEnabled as applyMtpEnabled,
+  setScreenFlip as applyScreenFlip,
   setSshEnabled as applySshEnabled,
   setSwipeGesturesEnabled as applySwipeGesturesEnabled,
 } from "../backend";
+import { ArmadaConfirmModal } from "../components/ArmadaModalRoot";
 import { ConfigSection } from "../components/ConfigSection";
+import { showArmadaModal } from "../components/modalFocusView";
 import type { ConfigSectionState } from "../hooks/useConfigSection";
 import { hasExperimentalConfig } from "../lib/configSections";
 import { SectionDescription, SelectEdit, SliderEdit, ToggleRow } from "../components/widgets";
@@ -42,6 +46,34 @@ export function Settings({ config, setConfig, state, ssh }: {
   setConfig: Dispatch<SetStateAction<Config | null>>;
 }) {
   const [swipeGesturesSaving, setSwipeGesturesSaving] = useState(false);
+  const [screenFlipSaving, setScreenFlipSaving] = useState(false);
+  // Flipping also reverses the gyro, so both fields come back from the backend.
+  const setScreenFlip = async (flipped: boolean) => {
+    if (screenFlipSaving || flipped === config.screenFlip?.flipped) return;
+    setScreenFlipSaving(true);
+    try {
+      const applied = await applyScreenFlip(flipped);
+      markConfigFieldChange(setConfig, "screenFlip");
+      markConfigFieldChange(setConfig, "gyro");
+      setConfig((current) => (current
+        ? { ...current, screenFlip: { supported: true, flipped: applied.flipped }, gyro: applied.gyro }
+        : current));
+      showArmadaModal(
+        <ArmadaConfirmModal
+          title={t("compatibility.restartGameMode")}
+          description={t("compatibility.restartGameModeDescription")}
+          confirmText={t("compatibility.restartGameMode")}
+          cancelText={t("common.later")}
+          closeBeforeConfirm
+          onConfirm={() => { void restartGameMode(); }}
+        />,
+      );
+    } catch (error) {
+      toaster.toast({ title: t("settings.screenFlipError"), body: String(error) });
+    } finally {
+      setScreenFlipSaving(false);
+    }
+  };
   const updateBottomScreenBrightness = useDebouncedApply(
     async () => (await getConfig()).bottomScreenBrightness,
     (value) => setConfig((current) => current ? { ...current, bottomScreenBrightness: value } : current),
@@ -116,8 +148,18 @@ export function Settings({ config, setConfig, state, ssh }: {
               value={current.swipeGesturesEnabled}
               disabled={swipeGesturesSaving}
               onChange={setSwipeGesturesEnabled}
-              bottomSeparator="none"
+              bottomSeparator={current.screenFlip?.supported ? "standard" : "none"}
             />
+            {current.screenFlip?.supported ? (
+              <ToggleRow
+                label={t("settings.screenFlip")}
+                description={t("settings.screenFlipDescription")}
+                value={current.screenFlip.flipped}
+                disabled={screenFlipSaving}
+                onChange={setScreenFlip}
+                bottomSeparator="none"
+              />
+            ) : null}
           </>}
         </ConfigSection>
       </PanelSection>

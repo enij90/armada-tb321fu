@@ -2,11 +2,11 @@ import type { Config } from "../types";
 
 export const initialConfigFields = ["tweaks", "tweaksDefaults", "fexProfiles", "turnipDrivers", "envPresets", "perf", "cpuDeviceClass", "rgbSupported", "protonDefaults", "nativeResolution"] as const;
 export const profilesConfigFields = ["power", "powerDefaults", "freqLimits"] as const;
-export const controllerConfigFields = ["gyro", "screenFlip", "controllerType", "controllerTypes", "calibratedAt", "hasCalibration"] as const;
+export const controllerConfigFields = ["gyro", "controllerType", "controllerTypes", "calibratedAt", "hasCalibration"] as const;
 export const deviceConfigFields = ["panelCalibrationSupported", "chargingFanSupported", "chargingFanPwm"] as const;
 export const experimentalConfigFields = [
   "bottomScreenSupported", "bottomScreenEnabled", "bottomScreenBrightnessSupported", "bottomScreenActive", "bottomScreenBrightness",
-  "swipeGesturesEnabled", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
+  "swipeGesturesEnabled", "screenFlip", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
 ] as const;
 export const aboutConfigFields = ["osVersion", "ablVersion", "sshEnabled"] as const;
 
