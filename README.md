@@ -12,68 +12,64 @@ It is not supported by the Armada project: please report problems here, not upst
 > alongside Armada may be possible, but it is not covered here.)
 > You can always go back to stock Android with Lenovo's official rescue tool (LMSA).
 
-## Status
+> [!TIP]
+> **Have a Legion G9 controller?** Try my [custom firmware](https://github.com/enij90/legion-g9-firmware):
+> the back buttons become buttons of their own in Steam, M opens the Quick Access menu
+> and the 10 LEDs can follow the screen. Experimental, original 2025 G9 only; the stock
+> firmware can be flashed back at any time.
 
-| Feature | Status |
-| --- | --- |
-| Display, 1600×2560, 60/90/120/144/165 Hz, landscape, BOE or CSOT panel | ✅ |
-| Variable refresh rate (VRR), 40–165 Hz (60–165 Hz on CSOT) | ✅ |
-| Touchscreen | ✅ |
-| GPU (Adreno 750, Turnip/Freedreno), up to 903 MHz like on Android | ✅ |
-| Hardware video decoding (iris), also in Steam Remote Play | ✅ |
-| Speakers (2× AW882xx) | ✅ |
-| Internal microphones | ✅ |
-| Wi-Fi (WCN7850) | ✅ |
-| Bluetooth | ✅ |
-| USB-C charging, charges to 100% | ✅ |
-| USB 3 on the long-side port (5 Gbps tested); the short-side port is USB 2.0 by design | ✅ |
-| USB-C display output (DisplayPort Alt Mode), video | ✅ |
-| USB-C display output, HDR (10-bit: up to 1440p 60 Hz or 1080p 144 Hz through an HDMI 2.0 dock) | ✅ |
-| USB-C display output, audio | ✅ |
-| Lenovo Legion G9 controller (short-side port), see below | ✅ |
-| Headphones on the G9's jack | ✅ |
-| Vibration motors (2× AW86937), game rumble | ✅ |
-| Sensors (accelerometer, gyroscope, light); gyro available to Steam Input | ✅ |
-| Adaptive brightness (light sensor) | ✅ |
-| Cameras: 3 via libcamera (image quality not tuned yet) | ✅ |
+## Hardware support
+
+All of the tablet's hardware works: the display at up to 165 Hz with VRR (BOE and CSOT
+panels), touch, the GPU at up to 903 MHz like on Android, hardware video decoding, speakers
+and microphones, Wi-Fi, Bluetooth, charging, USB 3 on the long-side port, USB-C display
+output with HDR and audio, vibration, the sensors (gyro included, also in Steam Input),
+adaptive brightness, the three cameras and the Legion G9 controller.
 
 ### Legion G9 controller
 
-- Shows up in Steam as a Steam Deck controller, with gyro (from the tablet).
-- The **Legion button** is Steam's button, including its shortcuts (hold Legion and press
-  another button). Holding it alone for a few seconds turns the controller off (firmware).
-- The volume shortcuts of the controller's firmware are off: use Steam's.
-- The **light strips** can be set from Armada Control.
+- Steam sees it as a Steam Deck controller, with the tablet's gyro.
+- The **Legion button** is Steam's button, shortcuts included. Holding it alone for a few
+  seconds turns the controller off.
+- The **light strips** are set from Armada Control.
   [My build of Colores](https://github.com/enij90/decky-colores/releases/latest) (Decky plugin)
-  can also make them follow the screen (Ambilight).
-- **Custom G9 firmware (experimental):** my
-  [patched G9 firmware](https://github.com/enij90/legion-g9-firmware) lets each of the 10 LEDs be
-  set on its own. With my build of Colores, each LED then follows its own piece of the screen
-  edge instead of one color per strip. It also turns the four back buttons into buttons of
-  their own: Steam sees them as L4, R4, L5 and R5 (leave them unmapped on the controller),
-  and the M button opens the Quick Access menu. Only for the original G9 (2025); the stock
-  firmware can be flashed back at any time.
-- With the stock firmware the **back buttons** can only repeat other buttons: hold **M**,
-  press the back button, then the button it should send (or use Lenovo's Android app). The
-  custom firmware above makes them buttons of their own.
+  can make them follow the screen.
+- The **back buttons** can only repeat other buttons with the stock firmware: hold **M**,
+  press the back button, then the button it should send.
+- **Custom firmware (experimental, original 2025 G9 only):** my
+  [patched G9 firmware](https://github.com/enij90/legion-g9-firmware) makes the back buttons
+  buttons of their own (L4, R4, L5, R5 in Steam; leave them unmapped on the controller),
+  M opens the Quick Access menu, and each of the 10 LEDs can follow its own piece of the
+  screen with Colores. The stock firmware can be flashed back at any time.
 
 ### Battery
 
-- The tablet charges to 100%. Android's battery care limit (70–80%), which the battery
-  firmware keeps, is cleared at every boot.
-- At 3% it powers off instead of suspending, also while asleep: a flat battery could leave
-  it unable to start, even on the charger, until a forced reset.
+- The charge limit is set in Steam (Settings → Power) or in KDE, and it is kept across
+  restarts. Android's battery care limit (70–80%), which the battery firmware keeps, is cleared at boot.
+- At 3% the tablet powers off instead of suspending, also while asleep: a flat battery could
+  leave it unable to start, even on the charger, until a forced reset.
 
 ## Recent changes
 
 This update:
 
+- **Charge limit kept across restarts**, also the one set in KDE. At the limit the tablet
+  shows "Not charging" instead of "Charging", and raising Steam's limit lets it charge
+  again right away.
 - **Cameras in apps:** camera apps (for example GNOME Snapshot from Flathub) list all three
   cameras, and pictures are upright. Stopping or switching a camera no longer freezes the app.
-- **Armada upstream updates up to November 28:**
-  - the Armada Store reads its app list online, so apps are added without an OS update;
-  - emulators, frontends and their setup move to a new plugin, Armada Emulation;
-  - the Store installs Proton builds (GE-Proton, DroidDeck Proton) and Turnip drivers.
+- **Cameras on more tablets:** some units power the cameras with a different chip
+  (WL2868C). On those the cameras did not show up at all; now they work.
+- **Camera colours:** all five camera modules use colour and black level settings taken
+  from the tablet's own Android tuning.
+- **GPU up to 903 MHz**, the same top clock as on Android.
+- **Armada upstream updates up to November 30:**
+  - Armada Control redesigned: global and per-game settings, device settings in their own tabs;
+  - the Armada Store reads its app list online, has an Updates screen with Update All, and
+    installs Proton builds (Armada Proton, GE-Proton, DroidDeck Proton) and Turnip drivers;
+  - Armada Proton runs Diablo II: Resurrected, Call of Duty: Black Ops III and
+    Crash Bandicoot N. Sane Trilogy;
+  - emulators, frontends and their setup move to a new plugin, Armada Emulation.
 
 Previous updates: November 26, Flip Screen in Armada Control, the broken column on scaled
 USB-C displays fixed, hardware video decoding through VA-API and WireGuard VPN support;
@@ -83,15 +79,12 @@ Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed in the
 
 ## Known issues
 
-- HDR through a dock with an HDMI 2.0 output: 1440p at 120/144 Hz stays SDR. 10-bit at
-  those rates needs YCbCr 4:2:2, which the tablet's DisplayPort controller does not send.
-  On some monitors HDR also does not turn on at 1080p 60 Hz; 1080p 120/144 Hz works.
+- HDR through a dock with an HDMI 2.0 output: up to 1440p 60 Hz or 1080p 144 Hz. 1440p at
+  120/144 Hz stays SDR, because 10-bit at those rates needs YCbCr 4:2:2, which the tablet's
+  DisplayPort controller does not send. On some monitors HDR also does not turn on at
+  1080p 60 Hz.
 - Sometimes, after GRUB, the tablet restarts once or twice before booting. It then
   starts normally.
-- Camera image quality is not tuned yet: the second rear camera is a macro camera and is
-  blurry at a distance, and the OV13B10 sensor shows line corruption in RAW at 60 and 120 fps.
-- Steam's battery charge limit (Settings → Power): when you change it, the level where
-  charging starts again is only updated at the next restart.
 
 ## Installation
 
