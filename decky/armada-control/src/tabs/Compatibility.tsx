@@ -75,7 +75,9 @@ const fixedResolutionOptions = [
 
 // A panel that is not 16:9 also gets lower resolutions with its own aspect
 // ratio (e.g. 1920x1200 and 1280x800 for 2560x1600), ahead of the 16:9 ones.
-export function resolutionOptions(native?: [number, number] | null) {
+// A value set elsewhere in Steam (e.g. 2560x1440) is kept in the list so the
+// dropdown still shows it.
+export function resolutionOptions(native?: [number, number] | null, current?: string) {
   const options = [
     { data: "Default", label: "Default" },
     { data: "Native", label: "Native" },
@@ -88,7 +90,9 @@ export function resolutionOptions(native?: [number, number] | null) {
       options.push({ data: value, label: value });
     }
   }
-  return [...options, ...fixedResolutionOptions.filter((fixed) => !options.some((option) => option.data === fixed.data))];
+  const all = [...options, ...fixedResolutionOptions.filter((fixed) => !options.some((option) => option.data === fixed.data))];
+  if (current && !all.some((option) => option.data === current)) all.push({ data: current, label: current });
+  return all;
 }
 const fexKnobs = [
   { key: "TSOEnabled", label: "TSO Enabled" },
@@ -1405,12 +1409,12 @@ function CompatibilitySettings({ config, setConfig, saveTweaksNow, tweaksRef, ga
                   }}
                 />
               ) : null}
-              <SelectEdit label={t("compatibility.gameResolution")} value={defaultResolution} options={resolutionOptions(config.nativeResolution).map((option) => ({ ...option, label: translateLabel(option.label) }))} onChange={setSteamDefaultResolution} />
+              <SelectEdit label={t("compatibility.gameResolution")} value={defaultResolution} options={resolutionOptions(config.nativeResolution, defaultResolution).map((option) => ({ ...option, label: translateLabel(option.label) }))} onChange={setSteamDefaultResolution} />
             </>
           ) : (
             <>
               <SelectEdit label={t("compatibility.tool")} value={currentTool} options={perGameToolOptions} onChange={onSelectPerGameTool} />
-              <SelectEdit label={t("compatibility.gameResolution")} value={resolution} options={resolutionOptions(config.nativeResolution).map((option) => ({
+              <SelectEdit label={t("compatibility.gameResolution")} value={resolution} options={resolutionOptions(config.nativeResolution, resolution).map((option) => ({
                 ...option,
                 label: option.data === "Default"
                   ? t("gameSettings.inherit", { value: defaultResolutionLabel })
