@@ -60,8 +60,8 @@ This update:
   cameras, and pictures are upright. Stopping or switching a camera no longer freezes the app.
 - **Cameras on more tablets:** some units power the cameras with a different chip
   (WL2868C). On those the cameras did not show up at all; now they work.
-- **Camera colours:** all five camera modules use colour and black level settings taken
-  from the tablet's own Android tuning.
+- **Camera colours:** the cameras use colour and black level settings taken from the
+  tablet's own Android tuning.
 - **GPU up to 903 MHz**, the same top clock as on Android.
 - **Armada upstream updates up to November 30:**
   - Armada Control redesigned: global and per-game settings, device settings in their own tabs;
@@ -79,6 +79,9 @@ Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed in the
 
 ## Known issues
 
+- Some tablets have a different front camera module (Samsung S5K4H7), which has no driver
+  yet: on those only the two rear cameras show up. If your tablet has it, let me know on
+  Discord: I need someone with that module to test a driver.
 - HDR through a dock with an HDMI 2.0 output: up to 1440p 60 Hz or 1080p 144 Hz. 1440p at
   120/144 Hz stays SDR, because 10-bit at those rates needs YCbCr 4:2:2, which the tablet's
   DisplayPort controller does not send. On some monitors HDR also does not turn on at
