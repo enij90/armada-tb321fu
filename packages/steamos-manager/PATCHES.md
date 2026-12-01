@@ -26,3 +26,6 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
   source: armada
 - `patches/0008-user-Keep-running-when-the-screen-reader-can-t-start.patch`
   source: armada
+- `patches/0009-power-Keep-the-start-threshold-below-a-raised-charge.patch`
+  source: tb321fu
+  notes: Steam sets one level, written to the end threshold. `qcom_battmgr` moves the start (to 5% under) only when the end goes below it, so after raising the limit the battery did not charge again until it fell below the old start (70 then 90 left 65/90). With `power_supply`, the start is written 5% under the new end once the end is written.

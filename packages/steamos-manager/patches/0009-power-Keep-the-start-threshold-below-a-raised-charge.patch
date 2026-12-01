@@ -1,0 +1,79 @@
+From 72432c6afe28bd6302b2bda717959b53667f2c53 Mon Sep 17 00:00:00 2001
+From: enij90 <226572015+enij90@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 14:08:21 +0100
+Subject: [PATCH] power: Keep the start threshold below a raised charge limit
+
+Steam sets a single charge level, written to charge_control_end_threshold.
+On a power supply that also has charge_control_start_threshold, the start
+is only moved by the driver when the end goes below it (qcom_battmgr puts
+it 5% under). After raising the limit the start stays where it was, so the
+battery does not charge again until it drops below the old level: limit 70
+then 90 leaves start/end at 65/90.
+
+With the power_supply method, write the start one step (5%) below the new
+end after the end has been written.
+---
+ steamos-manager/src/power.rs | 40 +++++++++++++++++++++++++++++++++++-
+ 1 file changed, 39 insertions(+), 1 deletion(-)
+
+diff --git a/steamos-manager/src/power.rs b/steamos-manager/src/power.rs
+index 4d5ee9e..b9af41a 100644
+--- a/steamos-manager/src/power.rs
++++ b/steamos-manager/src/power.rs
+@@ -95,6 +95,10 @@ const POWER_SUPPLY_PATHS: &[&str] = &["/sys/class/power_supply"];
+ const POWER_SUPPLY_PATHS: &[&str] = &["power_supply_class"];
+ pub const BATTERY_DEFAULT_SUGGESTED_MINIMUM_LIMIT: i32 = 10;
+ const SB_LIMIT_PATH: &str = "charge_control_end_threshold";
++const START_LIMIT_PATH: &str = "charge_control_start_threshold";
++// How far below the limit charging starts again, as qcom_battmgr does
++// when the end threshold is lowered past the start one.
++const START_LIMIT_DELTA: i32 = 5;
+ 
+ #[cfg(not(test))]
+ static PLATFORM_PROFILE: OnceCell<ArcMutexBox<dyn PlatformProfileDriver>> = OnceCell::const_new();
+@@ -819,7 +823,41 @@ pub(crate) async fn set_max_charge_level(limit: i32) -> Result<oneshot::Receiver
+         limit
+     };
+     let data = limit.to_string();
+-    sysfs_queued_write(path, data.as_bytes().to_owned()).await
++    let written = sysfs_queued_write(path.clone(), data.as_bytes().to_owned()).await?;
++
++    // Steam sets a single level, but a power supply with a start threshold
++    // keeps its old start when the end goes up: after raising the limit the
++    // battery would not charge again until it dropped below the old start.
++    // Move the start along, one step below the new end.
++    let start = path.with_file_name(START_LIMIT_PATH);
++    if !battery_charge_limit_is_power_supply().await || !try_exists(&start).await.unwrap_or(false) {
++        return Ok(written);
++    }
++    let (tx, rx) = oneshot::channel();
++    tokio::spawn(async move {
++        let result = written.await.unwrap_or(SysfsWritten::Superseded);
++        if let SysfsWritten::Written(Ok(())) = result {
++            let value = (limit - START_LIMIT_DELTA).max(0).to_string();
++            if let Err(e) = crate::write_synced(&start, value.as_bytes()).await {
++                warn!("Error writing {}: {e}", start.display());
++            }
++        }
++        let _ = tx.send(result);
++    });
++    Ok(rx)
++}
++
++async fn battery_charge_limit_is_power_supply() -> bool {
++    let Ok(config) = device_config().await else {
++        return false;
++    };
++    matches!(
++        config
++            .as_ref()
++            .and_then(|config| config.battery_charge_limit.as_ref())
++            .map(|config| &config.method),
++        Some(BatteryChargeLimitMethod::PowerSupply)
++    )
+ }
+ 
+ #[derive(Debug)]
+-- 
+2.53.0
+
