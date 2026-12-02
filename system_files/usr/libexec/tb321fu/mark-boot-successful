@@ -1,0 +1,17 @@
+#!/bin/sh
+# Mark the slot we booted from as successful (GPT attribute bit 54), or the
+# Qualcomm ABL drops it after 7 unconfirmed boots. The kernel is not told the
+# slot; the ABL boots the one with the active bit (50) set, so mark that one.
+for p in boot_a boot_b; do
+    dev=$(readlink -f /dev/disk/by-partlabel/$p) || continue
+    disk=/dev/$(lsblk -no PKNAME "$dev")
+    n=$(cat /sys/class/block/${dev##*/}/partition)
+    attr=$(/usr/sbin/sgdisk -i "$n" "$disk" | sed -n "s/^Attribute flags: //p")
+    [ -n "$attr" ] || continue
+    if [ $(( (0x$attr >> 50) & 1 )) = 1 ]; then
+        [ $(( (0x$attr >> 54) & 1 )) = 1 ] && exit 0
+        echo "marking $p successful"
+        exec /usr/sbin/sgdisk -A "$n:set:54" "$disk"
+    fi
+done
+echo "no active boot slot found" >&2
