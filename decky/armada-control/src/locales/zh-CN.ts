@@ -89,7 +89,7 @@ export const zhCN = {
   "settings.screenFlipDescription": "将游戏模式旋转 180°，适用于需要反向安装设备的手柄。陀螺仪方向也会随之调整。",
   "settings.screenFlipError": "无法翻转屏幕",
   "settings.bypassCharging": "旁路供电",
-  "settings.bypassChargingDescription": "由 USB 直接为设备供电，不给电池充电。重启后关闭。",
+  "settings.bypassChargingDescription": "由 USB 直接为设备供电，不给电池充电。",
   "settings.bypassChargingError": "无法更改旁路供电",
   "settings.enableSsh": "启用 SSH",
   "settings.downloads": "下载",

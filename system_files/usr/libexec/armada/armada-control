@@ -36,7 +36,7 @@ SSC_DATA = Path("/usr/share/armada/ssc")
 SLEEP_CONFIG = Path("/etc/armada/sleep.conf")
 # 0 stops charging while USB keeps powering the system (TB321FU)
 BYPASS_CHARGING = Path("/sys/class/power_supply/battery/lenovo_charging_enable")
-BYPASS_CHARGING_WANTED = Path("/run/tb321fu-bypass-charging")
+BYPASS_CHARGING_WANTED = Path("/var/lib/tb321fu/bypass-charging")
 SUSPEND_MODE_KEY = "suspend_mode"
 NM_IGNORE_SLEEP = Path("/etc/NetworkManager/ignore-sleep")
 MEM_SLEEP_PATH = Path("/sys/power/mem_sleep")
@@ -390,6 +390,7 @@ def action_set_bypass_charging(request):
     if not BYPASS_CHARGING.exists():
         raise RuntimeError("this device has no bypass charging")
     if enabled:
+        BYPASS_CHARGING_WANTED.parent.mkdir(parents=True, exist_ok=True)
         BYPASS_CHARGING_WANTED.touch()
     else:
         BYPASS_CHARGING_WANTED.unlink(missing_ok=True)

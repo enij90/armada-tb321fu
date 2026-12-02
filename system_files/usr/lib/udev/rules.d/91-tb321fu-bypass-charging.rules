@@ -1,1 +1,1 @@
-ACTION=="change", SUBSYSTEM=="power_supply", KERNEL=="qcom-battmgr-usb", ATTR{online}=="1", TEST=="/run/tb321fu-bypass-charging", RUN+="/usr/bin/systemctl --no-block start tb321fu-bypass-charging.service"
+ACTION=="change", SUBSYSTEM=="power_supply", KERNEL=="qcom-battmgr-usb", ATTR{online}=="1", TEST=="/var/lib/tb321fu/bypass-charging", RUN+="/usr/bin/systemctl --no-block start tb321fu-bypass-charging.service"

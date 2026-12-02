@@ -89,7 +89,7 @@ export const ptBR = {
   "settings.screenFlipDescription": "Vira o modo jogo de cabeça para baixo, para controles que seguram o aparelho ao contrário. O giroscópio também é invertido.",
   "settings.screenFlipError": "Não foi possível inverter a tela",
   "settings.bypassCharging": "Carregamento direto",
-  "settings.bypassChargingDescription": "Alimenta o dispositivo pelo USB sem carregar a bateria. Desativa ao reiniciar.",
+  "settings.bypassChargingDescription": "Alimenta o dispositivo pelo USB sem carregar a bateria.",
   "settings.bypassChargingError": "Não foi possível alterar o carregamento direto",
   "settings.enableSsh": "Habilitar SSH",
   "settings.downloads": "Downloads",

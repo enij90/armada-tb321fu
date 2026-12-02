@@ -1,16 +1,18 @@
 #!/bin/sh
 # Bring the charger firmware in line with the Bypass Charging toggle of Armada
-# Control. The firmware ignores the setting while unplugged, so this also runs
-# on every charger event (91-tb321fu-bypass-charging.rules).
+# Control. The firmware ignores the setting while unplugged, so this runs at
+# boot and on every charger event (91-tb321fu-bypass-charging.rules).
 CE=/sys/class/power_supply/battery/lenovo_charging_enable
 USB=/sys/class/power_supply/qcom-battmgr-usb/online
 want=1
-[ -e /run/tb321fu-bypass-charging ] && want=0
-for _ in $(seq 10); do
-    [ "$(cat $CE 2>/dev/null)" = $want ] && exit 0
-    [ "$(cat $USB 2>/dev/null)" = 1 ] || exit 0
-    echo $want > $CE 2>/dev/null
-    sleep 0.3
+[ -e /var/lib/tb321fu/bypass-charging ] && want=0
+for _ in $(seq 60); do
+    if ce=$(cat $CE 2>/dev/null); then
+        [ "$ce" = $want ] && exit 0
+        [ "$(cat $USB 2>/dev/null)" = 1 ] || exit 0
+        echo $want > $CE 2>/dev/null
+    fi
+    sleep 0.5
 done
 echo "the battery firmware did not apply charging_enable=$want" >&2
 exit 1

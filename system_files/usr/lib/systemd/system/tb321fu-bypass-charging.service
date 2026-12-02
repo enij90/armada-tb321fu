@@ -2,7 +2,11 @@
 Description=Lenovo TB321FU: apply the bypass charging setting
 ConditionFirmware=device-tree-compatible(lenovo,tb321fu)
 StartLimitIntervalSec=0
+After=tb321fu-charge-limit.service
 
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/tb321fu/bypass-charging
+
+[Install]
+WantedBy=multi-user.target
