@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bring the charger firmware in line with the Charging Speed of Armada Control:
+# Bring the charger firmware in line with the Charging Mode of Armada Control:
 # bypass (charging off, USB powers the system), slow (2 A, the lowest limit the
 # firmware takes) or fast (no file). The firmware ignores charging_enable while
 # unplugged, so this runs at boot and on every charger event
