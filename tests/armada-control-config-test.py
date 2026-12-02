@@ -32,7 +32,7 @@ DEVICE_KEYS = {"panelCalibrationSupported", "chargingFanPwm", "chargingFanSuppor
 EXPERIMENTAL_KEYS = {
     "bottomScreenSupported", "bottomScreenEnabled", "bottomScreenBrightnessSupported",
     "bottomScreenActive", "bottomScreenBrightness",
-    "swipeGesturesEnabled", "screenFlip", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
+    "swipeGesturesEnabled", "screenFlip", "bypassCharging", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
 }
 ABOUT_KEYS = {"osVersion", "ablVersion", "sshEnabled"}
 
@@ -80,6 +80,7 @@ class ConfigLoadingTest(unittest.TestCase):
             "sleep_modes": [{"data": "fake", "label": "Fake"}],
             "gyro_state": {"supported": True, "enabled": True},
             "screen_flip_state": {"supported": False, "flipped": False},
+            "bypass_charging_state": {"supported": False, "enabled": False},
             "native_resolution": [2560, 1600],
             "controller_type": "deck-uhid", "calibration_metadata": {"hasCalibration": False, "calibratedAt": None},
             "inputplumber_targets": ["deck-uhid"], "os_version": "OS 1", "abl_version": "ABL 1",
@@ -96,7 +97,7 @@ class ConfigLoadingTest(unittest.TestCase):
         self.probes["perf_info"].assert_called_once_with(self.env)
         for name in (
             "parse_power", "factory_power_defaults", "freq_limits", "installed_games", "os_version", "abl_version", "charging_fan_supported", "panel_calibration",
-            "controller_type", "calibration_metadata", "inputplumber_targets", "gyro_state", "screen_flip_state", "bottom_screen_status",
+            "controller_type", "calibration_metadata", "inputplumber_targets", "gyro_state", "screen_flip_state", "bypass_charging_state", "bottom_screen_status",
             "bottom_screen_enabled", "ssh_enabled", "mtp_enabled", "swipe_gestures_enabled",
             "desktop_mode", "desktop_modes", "sleep_modes",
         ):
@@ -109,7 +110,7 @@ class ConfigLoadingTest(unittest.TestCase):
             (config.build_device_config, DEVICE_KEYS, {"parse_power", "charging_fan_supported", "panel_calibration"}),
             (config.build_experimental_config, EXPERIMENTAL_KEYS, {
                 "device_env", "bottom_screen_status", "bottom_screen_enabled",
-                "swipe_gestures_enabled", "screen_flip_state", "mtp_enabled", "desktop_mode", "desktop_modes", "sleep_modes",
+                "swipe_gestures_enabled", "screen_flip_state", "bypass_charging_state", "mtp_enabled", "desktop_mode", "desktop_modes", "sleep_modes",
             }),
             (config.build_about_config, ABOUT_KEYS, {"os_version", "abl_version", "ssh_enabled"}),
         )

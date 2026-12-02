@@ -6,7 +6,7 @@ export const controllerConfigFields = ["gyro", "controllerType", "controllerType
 export const deviceConfigFields = ["panelCalibrationSupported", "chargingFanSupported", "chargingFanPwm"] as const;
 export const experimentalConfigFields = [
   "bottomScreenSupported", "bottomScreenEnabled", "bottomScreenBrightnessSupported", "bottomScreenActive", "bottomScreenBrightness",
-  "swipeGesturesEnabled", "screenFlip", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
+  "swipeGesturesEnabled", "screenFlip", "bypassCharging", "mtpEnabled", "desktopMode", "desktopModes", "sleepMode", "sleepModes",
 ] as const;
 export const aboutConfigFields = ["osVersion", "ablVersion", "sshEnabled"] as const;
 

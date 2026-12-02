@@ -8,7 +8,10 @@
 B=/sys/class/power_supply/battery
 SAVED=/var/lib/tb321fu/charge-thresholds
 
+# Bypass charging (Armada Control) must not outlive the session: the firmware
+# may keep it, and a tablet that is off would then not charge.
 if [ "$1" = save ]; then
+    echo 1 > $B/lenovo_charging_enable 2>/dev/null
     end=$(cat $B/charge_control_end_threshold 2>/dev/null) || exit 0
     start=$(cat $B/charge_control_start_threshold 2>/dev/null) || exit 0
     mkdir -p "${SAVED%/*}"
@@ -33,6 +36,7 @@ if read -r e s < "$SAVED" 2>/dev/null &&
 fi
 held=0
 for _ in $(seq 60); do
+    echo 1 > $B/lenovo_charging_enable 2>/dev/null
     if [ "$(cat $B/charge_control_end_threshold 2>/dev/null)" = $end ] &&
        [ "$(cat $B/charge_control_start_threshold 2>/dev/null)" = $start ]; then
         held=$((held + 1))

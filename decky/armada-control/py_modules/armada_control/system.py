@@ -144,6 +144,19 @@ def gyro_state():
         return {"supported": False, "enabled": False, "orientation": "default"}
 
 
+def bypass_charging_state():
+    try:
+        state = call("get_bypass_charging")
+        return {"supported": bool(state["supported"]), "enabled": bool(state["enabled"])}
+    except Exception:
+        return {"supported": False, "enabled": False}
+
+
+def set_bypass_charging(enabled):
+    state = call("set_bypass_charging", enabled=bool(enabled))
+    return {"supported": bool(state["supported"]), "enabled": bool(state["enabled"])}
+
+
 def screen_flip_state():
     try:
         state = call("get_screen_flip")

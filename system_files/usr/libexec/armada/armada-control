@@ -34,6 +34,8 @@ SWIPE_GESTURES_CONFIG = Path("/etc/armada/swipe-gestures.conf")
 GYRO_CONFIG = Path("/etc/armada/gyro.conf")
 SSC_DATA = Path("/usr/share/armada/ssc")
 SLEEP_CONFIG = Path("/etc/armada/sleep.conf")
+# 0 stops charging while USB keeps powering the system (TB321FU)
+BYPASS_CHARGING = Path("/sys/class/power_supply/battery/lenovo_charging_enable")
 SUSPEND_MODE_KEY = "suspend_mode"
 NM_IGNORE_SLEEP = Path("/etc/NetworkManager/ignore-sleep")
 MEM_SLEEP_PATH = Path("/sys/power/mem_sleep")
@@ -374,6 +376,27 @@ def abl_version():
     if versions[0][1] == versions[1][1]:
         return versions[0][1] or "Unknown"
     return ", ".join(f"{name}: {version or 'Unknown'}" for name, version in versions)
+
+
+def action_get_bypass_charging(request):
+    try:
+        return {"supported": True, "enabled": BYPASS_CHARGING.read_text(encoding="ascii").strip() == "0"}
+    except OSError:
+        return {"supported": False, "enabled": False}
+
+
+def action_set_bypass_charging(request):
+    enabled = request.get("enabled")
+    if not isinstance(enabled, bool):
+        raise ValueError("invalid bypass charging state")
+    BYPASS_CHARGING.write_text("0" if enabled else "1", encoding="ascii")
+    # The firmware reports the old value for a moment after a write.
+    for _ in range(15):
+        state = action_get_bypass_charging({})
+        if state["supported"] and state["enabled"] == enabled:
+            return state
+        time.sleep(0.2)
+    raise RuntimeError("the battery firmware did not apply the change")
 
 
 def action_set_controller_type(request):
@@ -1096,6 +1119,8 @@ ACTIONS = {
     "set_gyro_orientation": action_set_gyro_orientation,
     "get_screen_flip": action_get_screen_flip,
     "set_screen_flip": action_set_screen_flip,
+    "get_bypass_charging": action_get_bypass_charging,
+    "set_bypass_charging": action_set_bypass_charging,
     "set_controller_type": action_set_controller_type,
     "get_controller_type": action_get_controller_type,
     "get_device_env": action_get_device_env,

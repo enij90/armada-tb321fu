@@ -9,6 +9,7 @@ import {
   restartGameMode,
   setBottomScreenBrightness as applyBottomScreenBrightness,
   setBottomScreenEnabled as applyBottomScreenEnabled,
+  setBypassCharging as applyBypassCharging,
   setDesktopMode as applyDesktopMode,
   setMtpEnabled as applyMtpEnabled,
   setScreenFlip as applyScreenFlip,
@@ -47,6 +48,20 @@ export function Settings({ config, setConfig, state, ssh }: {
 }) {
   const [swipeGesturesSaving, setSwipeGesturesSaving] = useState(false);
   const [screenFlipSaving, setScreenFlipSaving] = useState(false);
+  const [bypassChargingSaving, setBypassChargingSaving] = useState(false);
+  const setBypassCharging = async (enabled: boolean) => {
+    if (bypassChargingSaving) return;
+    setBypassChargingSaving(true);
+    try {
+      const applied = await applyBypassCharging(enabled);
+      markConfigFieldChange(setConfig, "bypassCharging");
+      setConfig((current) => (current ? { ...current, bypassCharging: applied } : current));
+    } catch (error) {
+      toaster.toast({ title: t("settings.bypassChargingError"), body: String(error) });
+    } finally {
+      setBypassChargingSaving(false);
+    }
+  };
   // Flipping also reverses the gyro, so both fields come back from the backend.
   const setScreenFlip = async (flipped: boolean) => {
     if (screenFlipSaving || flipped === config.screenFlip?.flipped) return;
@@ -148,7 +163,7 @@ export function Settings({ config, setConfig, state, ssh }: {
               value={current.swipeGesturesEnabled}
               disabled={swipeGesturesSaving}
               onChange={setSwipeGesturesEnabled}
-              bottomSeparator={current.screenFlip?.supported ? "standard" : "none"}
+              bottomSeparator={current.screenFlip?.supported || current.bypassCharging?.supported ? "standard" : "none"}
             />
             {current.screenFlip?.supported ? (
               <ToggleRow
@@ -157,6 +172,16 @@ export function Settings({ config, setConfig, state, ssh }: {
                 value={current.screenFlip.flipped}
                 disabled={screenFlipSaving}
                 onChange={setScreenFlip}
+                bottomSeparator={current.bypassCharging?.supported ? "standard" : "none"}
+              />
+            ) : null}
+            {current.bypassCharging?.supported ? (
+              <ToggleRow
+                label={t("settings.bypassCharging")}
+                description={t("settings.bypassChargingDescription")}
+                value={current.bypassCharging.enabled}
+                disabled={bypassChargingSaving}
+                onChange={setBypassCharging}
                 bottomSeparator="none"
               />
             ) : null}

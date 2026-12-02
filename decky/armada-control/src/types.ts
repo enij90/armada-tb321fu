@@ -208,6 +208,7 @@ export interface ExperimentalConfig {
   bottomScreenBrightness: number;
   swipeGesturesEnabled: boolean;
   screenFlip?: { supported: boolean; flipped: boolean };
+  bypassCharging?: { supported: boolean; enabled: boolean };
   mtpEnabled: boolean;
   desktopMode: string;
   desktopModes: DropdownChoice[];
