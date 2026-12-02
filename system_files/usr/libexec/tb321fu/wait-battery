@@ -1,0 +1,13 @@
+#!/bin/sh
+# steamos-manager offers the charge limit (BatteryChargeLimit1) only if it can
+# read the battery when it starts. After a "fastboot reboot" (also the first
+# boot after installing) the ADSP charger process crashes ~9 s into boot and
+# the battery is unreadable until ~14 s, right when the user session starts:
+# wait for it, at most 20 s, so the Steam option is not lost for the session.
+grep -q "lenovo,tb321fu" /proc/device-tree/compatible 2>/dev/null || exit 0
+for _ in $(seq 40); do
+    cat /sys/class/power_supply/battery/charge_control_end_threshold >/dev/null 2>&1 && exit 0
+    sleep 0.5
+done
+echo "battery not readable after 20 s" >&2
+exit 0
