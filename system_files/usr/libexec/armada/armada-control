@@ -36,6 +36,7 @@ SSC_DATA = Path("/usr/share/armada/ssc")
 SLEEP_CONFIG = Path("/etc/armada/sleep.conf")
 # 0 stops charging while USB keeps powering the system (TB321FU)
 BYPASS_CHARGING = Path("/sys/class/power_supply/battery/lenovo_charging_enable")
+BYPASS_CHARGING_WANTED = Path("/run/tb321fu-bypass-charging")
 SUSPEND_MODE_KEY = "suspend_mode"
 NM_IGNORE_SLEEP = Path("/etc/NetworkManager/ignore-sleep")
 MEM_SLEEP_PATH = Path("/sys/power/mem_sleep")
@@ -379,24 +380,23 @@ def abl_version():
 
 
 def action_get_bypass_charging(request):
-    try:
-        return {"supported": True, "enabled": BYPASS_CHARGING.read_text(encoding="ascii").strip() == "0"}
-    except OSError:
-        return {"supported": False, "enabled": False}
+    return {"supported": BYPASS_CHARGING.exists(), "enabled": BYPASS_CHARGING_WANTED.exists()}
 
 
 def action_set_bypass_charging(request):
     enabled = request.get("enabled")
     if not isinstance(enabled, bool):
         raise ValueError("invalid bypass charging state")
-    BYPASS_CHARGING.write_text("0" if enabled else "1", encoding="ascii")
-    # The firmware reports the old value for a moment after a write.
-    for _ in range(15):
-        state = action_get_bypass_charging({})
-        if state["supported"] and state["enabled"] == enabled:
-            return state
-        time.sleep(0.2)
-    raise RuntimeError("the battery firmware did not apply the change")
+    if not BYPASS_CHARGING.exists():
+        raise RuntimeError("this device has no bypass charging")
+    if enabled:
+        BYPASS_CHARGING_WANTED.touch()
+    else:
+        BYPASS_CHARGING_WANTED.unlink(missing_ok=True)
+    # The firmware ignores the setting while unplugged: the same service runs
+    # again when a charger is connected.
+    run(["/usr/bin/systemctl", "restart", "tb321fu-bypass-charging.service"])
+    return action_get_bypass_charging({})
 
 
 def action_set_controller_type(request):
