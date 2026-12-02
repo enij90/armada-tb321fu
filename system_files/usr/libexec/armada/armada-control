@@ -34,9 +34,10 @@ SWIPE_GESTURES_CONFIG = Path("/etc/armada/swipe-gestures.conf")
 GYRO_CONFIG = Path("/etc/armada/gyro.conf")
 SSC_DATA = Path("/usr/share/armada/ssc")
 SLEEP_CONFIG = Path("/etc/armada/sleep.conf")
-# 0 stops charging while USB keeps powering the system (TB321FU)
-BYPASS_CHARGING = Path("/sys/class/power_supply/battery/lenovo_charging_enable")
-BYPASS_CHARGING_WANTED = Path("/var/lib/tb321fu/bypass-charging")
+# TB321FU only: bypass (USB powers the system, no charging), slow or fast
+CHARGING_ENABLE = Path("/sys/class/power_supply/battery/lenovo_charging_enable")
+CHARGING_SPEED_STATE = Path("/var/lib/tb321fu/charging-speed")
+CHARGING_SPEEDS = ("bypass", "slow", "fast")
 SUSPEND_MODE_KEY = "suspend_mode"
 NM_IGNORE_SLEEP = Path("/etc/NetworkManager/ignore-sleep")
 MEM_SLEEP_PATH = Path("/sys/power/mem_sleep")
@@ -379,25 +380,41 @@ def abl_version():
     return ", ".join(f"{name}: {version or 'Unknown'}" for name, version in versions)
 
 
-def action_get_bypass_charging(request):
-    return {"supported": BYPASS_CHARGING.exists(), "enabled": BYPASS_CHARGING_WANTED.exists()}
+def action_get_charging_speed(request):
+    try:
+        speed = CHARGING_SPEED_STATE.read_text(encoding="ascii").strip()
+    except OSError:
+        speed = ""
+    return {"supported": CHARGING_ENABLE.exists(), "speed": speed if speed in CHARGING_SPEEDS else "fast"}
 
 
-def action_set_bypass_charging(request):
-    enabled = request.get("enabled")
-    if not isinstance(enabled, bool):
-        raise ValueError("invalid bypass charging state")
-    if not BYPASS_CHARGING.exists():
-        raise RuntimeError("this device has no bypass charging")
-    if enabled:
-        BYPASS_CHARGING_WANTED.parent.mkdir(parents=True, exist_ok=True)
-        BYPASS_CHARGING_WANTED.touch()
+def write_charging_speed(speed):
+    if speed == "fast":
+        CHARGING_SPEED_STATE.unlink(missing_ok=True)
     else:
-        BYPASS_CHARGING_WANTED.unlink(missing_ok=True)
+        CHARGING_SPEED_STATE.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write(CHARGING_SPEED_STATE, speed + "\n")
     # The firmware ignores the setting while unplugged: the same service runs
     # again when a charger is connected.
-    run(["/usr/bin/systemctl", "restart", "tb321fu-bypass-charging.service"])
-    return action_get_bypass_charging({})
+    run(["/usr/bin/systemctl", "restart", "tb321fu-charging-speed.service"])
+
+
+def action_set_charging_speed(request):
+    speed = request.get("speed")
+    if speed not in CHARGING_SPEEDS:
+        raise ValueError("invalid charging speed")
+    previous = action_get_charging_speed({})
+    if not previous["supported"]:
+        raise RuntimeError("this device cannot change its charging speed")
+    try:
+        write_charging_speed(speed)
+    except subprocess.SubprocessError:
+        try:
+            write_charging_speed(previous["speed"])
+        except subprocess.SubprocessError:
+            pass
+        raise RuntimeError("the battery firmware did not apply the change")
+    return action_get_charging_speed({})
 
 
 def action_set_controller_type(request):
@@ -1120,8 +1137,8 @@ ACTIONS = {
     "set_gyro_orientation": action_set_gyro_orientation,
     "get_screen_flip": action_get_screen_flip,
     "set_screen_flip": action_set_screen_flip,
-    "get_bypass_charging": action_get_bypass_charging,
-    "set_bypass_charging": action_set_bypass_charging,
+    "get_charging_speed": action_get_charging_speed,
+    "set_charging_speed": action_set_charging_speed,
     "set_controller_type": action_set_controller_type,
     "get_controller_type": action_get_controller_type,
     "get_device_env": action_get_device_env,

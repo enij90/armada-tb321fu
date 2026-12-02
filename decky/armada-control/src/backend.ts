@@ -2,7 +2,7 @@ import { call } from "@decky/api";
 import { configChanges } from "./lib/configPatch";
 import { waitForPendingSaves } from "./lib/configSaveQueue";
 import type { ConfigPatch } from "./lib/configPatch";
-import type { AboutConfig, CalibrationState, CompatAppliedState, ControllerConfig, CurvesState, DeviceConfig, ExperimentalConfig, FanCurve, FullConfig, GyroOrientation, InitialConfig, InstalledGame, PanelAttr, PanelCalibration, PanelRate, PanelStep, PowerProfile, ProfilesConfig, RgbConfig, SleepLogsStatus, Tweaks } from "./types";
+import type { ChargingSpeed, AboutConfig, CalibrationState, CompatAppliedState, ControllerConfig, CurvesState, DeviceConfig, ExperimentalConfig, FanCurve, FullConfig, GyroOrientation, InitialConfig, InstalledGame, PanelAttr, PanelCalibration, PanelRate, PanelStep, PowerProfile, ProfilesConfig, RgbConfig, SleepLogsStatus, Tweaks } from "./types";
 
 function shareStartupRead<T>(read: () => Promise<T>): () => Promise<T> {
   let pending: Promise<T> | undefined;
@@ -34,8 +34,7 @@ export const setGyroOrientation = (orientation: GyroOrientation) =>
   call<[GyroOrientation], GyroOrientation>("set_gyro_orientation", orientation);
 export const setScreenFlip = (flipped: boolean) =>
   call<[boolean], { flipped: boolean; gyro: ControllerConfig["gyro"] }>("set_screen_flip", flipped);
-export const setBypassCharging = (enabled: boolean) =>
-  call<[boolean], { supported: boolean; enabled: boolean }>("set_bypass_charging", enabled);
+export const setChargingSpeed = (speed: ChargingSpeed) => call<[ChargingSpeed], ChargingSpeed>("set_charging_speed", speed);
 export const setMtpEnabled = (enabled: boolean) => call<[boolean], boolean>("set_mtp_enabled", enabled);
 export const getPanelCalibration = () => call<[], PanelCalibration>("get_panel_calibration");
 export const getPanelRate = () => call<[], PanelRate>("get_panel_rate");

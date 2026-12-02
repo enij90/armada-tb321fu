@@ -9,7 +9,7 @@ B=/sys/class/power_supply/battery
 SAVED=/var/lib/tb321fu/charge-thresholds
 
 # Bypass charging (Armada Control) goes off at shutdown so a tablet that is
-# off still charges; tb321fu-bypass-charging turns it back on at boot.
+# off still charges; tb321fu-charging-speed turns it back on at boot.
 if [ "$1" = save ]; then
     echo 1 > $B/lenovo_charging_enable 2>/dev/null
     end=$(cat $B/charge_control_end_threshold 2>/dev/null) || exit 0

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Bring the charger firmware in line with the Charging Speed of Armada Control:
+# bypass (charging off, USB powers the system), slow (2 A, the lowest limit the
+# firmware takes) or fast (no file). The firmware ignores charging_enable while
+# unplugged, so this runs at boot and on every charger event
+# (91-tb321fu-charging-speed.rules).
+B=/sys/class/power_supply/battery
+USB=/sys/class/power_supply/qcom-battmgr-usb/online
+STATE=/var/lib/tb321fu/charging-speed
+# The limit is put back only if we lowered it: the firmware moves it by itself.
+LIMITED=/var/lib/tb321fu/charging-speed-limited
+SLOW=2000000
+FULL=9600000
+
+speed=$(cat $STATE 2>/dev/null)
+enable=1
+[ "$speed" = bypass ] && enable=0
+
+# wait for the battery at boot
+for _ in $(seq 60); do
+    cat $B/lenovo_charging_enable >/dev/null 2>&1 && break
+    sleep 0.5
+done
+[ "$(cat $USB 2>/dev/null)" = 1 ] || exit 0
+
+# Reads return the old value for a moment after a write.
+put() {
+    for _ in $(seq 8); do
+        [ "$(cat $B/$1 2>/dev/null)" = $2 ] && return 0
+        echo $2 > $B/$1 2>/dev/null
+        sleep 0.4
+    done
+    echo "the battery firmware did not apply $1=$2" >&2
+    return 1
+}
+
+if [ "$speed" = slow ]; then
+    touch $LIMITED
+    put constant_charge_current $SLOW || exit 1
+elif [ -e $LIMITED ]; then
+    # The charger may allow less than FULL, so the value is not checked.
+    echo $FULL > $B/constant_charge_current && rm -f $LIMITED
+fi
+put lenovo_charging_enable $enable

@@ -9,7 +9,7 @@ import {
   restartGameMode,
   setBottomScreenBrightness as applyBottomScreenBrightness,
   setBottomScreenEnabled as applyBottomScreenEnabled,
-  setBypassCharging as applyBypassCharging,
+  setChargingSpeed as applyChargingSpeed,
   setDesktopMode as applyDesktopMode,
   setMtpEnabled as applyMtpEnabled,
   setScreenFlip as applyScreenFlip,
@@ -21,11 +21,13 @@ import { ConfigSection } from "../components/ConfigSection";
 import { showArmadaModal } from "../components/modalFocusView";
 import type { ConfigSectionState } from "../hooks/useConfigSection";
 import { hasExperimentalConfig } from "../lib/configSections";
-import { SectionDescription, SelectEdit, SliderEdit, ToggleRow } from "../components/widgets";
+import { NotchSliderEdit, SectionDescription, SelectEdit, SliderEdit, ToggleRow } from "../components/widgets";
 import { useDebouncedApply } from "../hooks/useDebouncedApply";
 import { t, translateLabel } from "../i18n";
 import { createConfigMutation, markConfigFieldChange } from "../lib/configMutation";
-import type { AboutConfig, Config } from "../types";
+import type { AboutConfig, ChargingSpeed, Config } from "../types";
+
+const CHARGING_SPEEDS: readonly ChargingSpeed[] = ["bypass", "slow", "fast"];
 
 const saveMtpEnabled = createConfigMutation("mtpEnabled", applyMtpEnabled, { read: getConfig });
 const saveBottomScreenEnabled = createConfigMutation("bottomScreenEnabled", applyBottomScreenEnabled, { read: getConfig });
@@ -48,19 +50,18 @@ export function Settings({ config, setConfig, state, ssh }: {
 }) {
   const [swipeGesturesSaving, setSwipeGesturesSaving] = useState(false);
   const [screenFlipSaving, setScreenFlipSaving] = useState(false);
-  const [bypassChargingSaving, setBypassChargingSaving] = useState(false);
-  const setBypassCharging = async (enabled: boolean) => {
-    if (bypassChargingSaving) return;
-    setBypassChargingSaving(true);
-    try {
-      const applied = await applyBypassCharging(enabled);
-      markConfigFieldChange(setConfig, "bypassCharging");
-      setConfig((current) => (current ? { ...current, bypassCharging: applied } : current));
-    } catch (error) {
-      toaster.toast({ title: t("settings.bypassChargingError"), body: String(error) });
-    } finally {
-      setBypassChargingSaving(false);
-    }
+  const updateChargingSpeed = useDebouncedApply(
+    async () => (await getConfig()).chargingSpeed?.speed ?? "fast",
+    (speed) => setConfig((current) => current ? { ...current, chargingSpeed: { supported: true, speed } } : current),
+    applyChargingSpeed,
+    t("settings.chargingSpeedError"),
+    400,
+  );
+  const setChargingSpeed = (index: number) => {
+    const speed = CHARGING_SPEEDS[index];
+    if (!speed || speed === config.chargingSpeed?.speed) return;
+    markConfigFieldChange(setConfig, "chargingSpeed");
+    updateChargingSpeed(speed);
   };
   // Flipping also reverses the gyro, so both fields come back from the backend.
   const setScreenFlip = async (flipped: boolean) => {
@@ -163,7 +164,7 @@ export function Settings({ config, setConfig, state, ssh }: {
               value={current.swipeGesturesEnabled}
               disabled={swipeGesturesSaving}
               onChange={setSwipeGesturesEnabled}
-              bottomSeparator={current.screenFlip?.supported || current.bypassCharging?.supported ? "standard" : "none"}
+              bottomSeparator={current.screenFlip?.supported || current.chargingSpeed?.supported ? "standard" : "none"}
             />
             {current.screenFlip?.supported ? (
               <ToggleRow
@@ -172,16 +173,16 @@ export function Settings({ config, setConfig, state, ssh }: {
                 value={current.screenFlip.flipped}
                 disabled={screenFlipSaving}
                 onChange={setScreenFlip}
-                bottomSeparator={current.bypassCharging?.supported ? "standard" : "none"}
+                bottomSeparator={current.chargingSpeed?.supported ? "standard" : "none"}
               />
             ) : null}
-            {current.bypassCharging?.supported ? (
-              <ToggleRow
-                label={t("settings.bypassCharging")}
-                description={t("settings.bypassChargingDescription")}
-                value={current.bypassCharging.enabled}
-                disabled={bypassChargingSaving}
-                onChange={setBypassCharging}
+            {current.chargingSpeed?.supported ? (
+              <NotchSliderEdit
+                label={t("settings.chargingSpeed")}
+                description={t("settings.chargingSpeedDescription")}
+                value={CHARGING_SPEEDS.indexOf(current.chargingSpeed.speed)}
+                labels={[t("settings.chargingSpeedBypass"), t("settings.chargingSpeedSlow"), t("settings.chargingSpeedFast")]}
+                onChange={setChargingSpeed}
                 bottomSeparator="none"
               />
             ) : null}

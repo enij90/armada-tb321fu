@@ -138,6 +138,33 @@ export function FormattedSliderField({ label, value, showValue = true, renderVal
   />;
 }
 
+export function NotchSliderEdit({ label, description, value, labels, onChange, bottomSeparator = "standard" }: {
+  label: ReactNode;
+  description?: ReactNode;
+  value: number;
+  labels: string[];
+  onChange: (index: number) => void;
+  bottomSeparator?: Separator;
+}) {
+  return <ControlRow>
+    <SliderField
+      bottomSeparator={bottomSeparator}
+      label={label}
+      description={description}
+      childrenContainerWidth="max"
+      value={value}
+      min={0}
+      max={labels.length - 1}
+      step={1}
+      notchCount={labels.length}
+      notchLabels={labels.map((text, notchIndex) => ({ notchIndex, label: text, value: notchIndex }))}
+      notchTicksVisible
+      showValue={false}
+      onChange={onChange}
+    />
+  </ControlRow>;
+}
+
 export function SliderEdit({ label, description, value, min, max, step, onChange, format, disabled, renderValue, showValue = true, wrapperClassName, bottomSeparator = "standard" }: {
   label: ReactNode;
   description?: ReactNode;

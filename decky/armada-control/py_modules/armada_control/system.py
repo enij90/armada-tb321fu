@@ -144,17 +144,16 @@ def gyro_state():
         return {"supported": False, "enabled": False, "orientation": "default"}
 
 
-def bypass_charging_state():
+def charging_speed_state():
     try:
-        state = call("get_bypass_charging")
-        return {"supported": bool(state["supported"]), "enabled": bool(state["enabled"])}
+        state = call("get_charging_speed")
+        return {"supported": bool(state["supported"]), "speed": state["speed"]}
     except Exception:
-        return {"supported": False, "enabled": False}
+        return {"supported": False, "speed": "fast"}
 
 
-def set_bypass_charging(enabled):
-    state = call("set_bypass_charging", enabled=bool(enabled))
-    return {"supported": bool(state["supported"]), "enabled": bool(state["enabled"])}
+def set_charging_speed(speed):
+    return call("set_charging_speed", speed=speed)["speed"]
 
 
 def screen_flip_state():

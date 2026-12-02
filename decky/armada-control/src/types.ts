@@ -208,7 +208,7 @@ export interface ExperimentalConfig {
   bottomScreenBrightness: number;
   swipeGesturesEnabled: boolean;
   screenFlip?: { supported: boolean; flipped: boolean };
-  bypassCharging?: { supported: boolean; enabled: boolean };
+  chargingSpeed?: { supported: boolean; speed: ChargingSpeed };
   mtpEnabled: boolean;
   desktopMode: string;
   desktopModes: DropdownChoice[];
@@ -225,6 +225,8 @@ export interface ControllerConfig {
 }
 
 export type FullConfig = InitialConfig & ProfilesConfig & ControllerConfig & DeviceConfig & ExperimentalConfig & AboutConfig;
+export type ChargingSpeed = "bypass" | "slow" | "fast";
+
 export type Config = InitialConfig & Partial<ProfilesConfig & ControllerConfig & DeviceConfig & ExperimentalConfig & AboutConfig>;
 
 export interface DropdownChoice {
