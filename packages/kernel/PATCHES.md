@@ -384,6 +384,34 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0537-usb-xhci-pci-renesas-let-the-controller-power-off-in-suspend.patch`
   source: armada
   upstream: local
+- `patches/0538-scsi-ufs-core-keep-internal-commands-dispatchable-during-error-handling.patch`
+  source: https://git.kernel.org/torvalds/c/b52d695d062095327b944acf7daabbc816ab319b
+  upstream: https://git.kernel.org/torvalds/c/b52d695d062095327b944acf7daabbc816ab319b
+- `patches/0539-scsi-ufs-core-fix-a-deadlock-between-clock-scaling-and-device-commands.patch`
+  source: https://git.kernel.org/torvalds/c/2327df6d2a290af62a6da21b2ad301848bb86002
+  upstream: https://git.kernel.org/torvalds/c/2327df6d2a290af62a6da21b2ad301848bb86002
+  notes: Context refreshed for 7.2.6, which lacks the lock annotations upstream has there.
+- `patches/0539a-scsi-ufs-core-restore-jiffies-conversion-of-device-management-timeouts.patch`
+  source: https://git.kernel.org/torvalds/c/ebf5cab0dd223a36a09742a91be4fea97e46c816
+  upstream: https://git.kernel.org/torvalds/c/ebf5cab0dd223a36a09742a91be4fea97e46c816
+- `patches/0539b-scsi-ufs-core-remove-an-always-false-WARN_ONCE.patch`
+  source: https://git.kernel.org/torvalds/c/cd37a69c367b6a5f685db0ac7d01f08545081a30
+  upstream: https://git.kernel.org/torvalds/c/cd37a69c367b6a5f685db0ac7d01f08545081a30
+- `patches/0539c-scsi-ufs-core-add-a-helper-for-clearing-outstanding_reqs.patch`
+  source: https://git.kernel.org/torvalds/c/22d14117ec1845a81acb3a5c4be325f7e8332f70
+  upstream: https://git.kernel.org/torvalds/c/22d14117ec1845a81acb3a5c4be325f7e8332f70
+- `patches/0539d-scsi-ufs-core-fix-double-completion-in-ufshcd_clear_lu_cmds.patch`
+  source: https://git.kernel.org/torvalds/c/6b9c1f49971e4dfe8b8916f0527d30e97c15f234
+  upstream: https://git.kernel.org/torvalds/c/6b9c1f49971e4dfe8b8916f0527d30e97c15f234
+- `patches/0539e-scsi-ufs-core-fix-double-release-in-ufshcd_eh_timed_out.patch`
+  source: https://git.kernel.org/torvalds/c/3a7e551ae4bcc53f271fc15ab8e930598e28dad8
+  upstream: https://git.kernel.org/torvalds/c/3a7e551ae4bcc53f271fc15ab8e930598e28dad8
+- `patches/0539f-scsi-ufs-core-remove-completed-without-interrupt-path-in-ufshcd_abort.patch`
+  source: https://git.kernel.org/torvalds/c/7cfdfdd6557906fd09cf0a9a564a07012e7fb0c1
+  upstream: https://git.kernel.org/torvalds/c/7cfdfdd6557906fd09cf0a9a564a07012e7fb0c1
+- `patches/0539g-scsi-ufs-core-do-not-release-a-reserved-request-in-ufshcd_abort.patch`
+  source: https://git.kernel.org/torvalds/c/eb2c4847a1cb2f426cfc702364df7a38ebbf730b
+  upstream: https://git.kernel.org/torvalds/c/eb2c4847a1cb2f426cfc702364df7a38ebbf730b
 - `patches/0566-clk-qcom-gcc-sm8550-let-the-pcie-gdscs-collapse-in-suspend.patch`
   source: armada
   upstream: local
@@ -487,6 +515,23 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1089-media-iris-never-return-a-gen1-decoded-frame-stamped-zero.patch`
   source: https://github.com/shuuri-labs/pocknix-os/blob/00f393be748c778d117fd98e38b42533785d6b74/kernel/common/patches/1089-media-iris-never-return-a-gen1-decoded-frame-stamped-zero.patch
   upstream: unknown
+- `patches/1037a-media-qcom-iris-Add-request-key-frame-support-for-encoder.patch`
+  source: https://git.kernel.org/torvalds/c/6f62dcefd2494aa9ac01538372353bf07755491e
+  upstream: https://git.kernel.org/torvalds/c/6f62dcefd2494aa9ac01538372353bf07755491e
+- `patches/1038-media-iris-allow-larger-capture-buffer-pools-on-HFI-gen2.patch`
+  source: https://github.com/radxa-pkg/qcom-va-driver/blob/38b59e5ed90dc64520ac550f05f6230e48d9f441/patches/0002-media-iris-allow-larger-capture-buffer-pools-on-HFI-.patch
+  upstream: unknown
+- `patches/1039-media-iris-add-deblocking-filter-controls-for-HFI-gen2.patch`
+  source: https://github.com/radxa-pkg/qcom-va-driver/blob/38b59e5ed90dc64520ac550f05f6230e48d9f441/patches/0003-media-iris-Add-deblocking-filter-controls-for-HFI-ge.patch
+  upstream: unknown
+  notes: Dropped the inst_fw_cap_milos_enc hunk, since Linux 7.2 has no Milos encoder table.
+- `patches/1040-media-iris-preserve-timestamps-on-error-buffers.patch`
+  source: https://github.com/radxa-pkg/qcom-va-driver/blob/38b59e5ed90dc64520ac550f05f6230e48d9f441/patches/0004-media-iris-Preserve-timestamps-on-error-buffers.patch
+  upstream: unknown
+- `patches/1041-media-iris-recycle-decoder-buffers-for-non-display-pictures.patch`
+  source: https://github.com/radxa-pkg/qcom-va-driver/blob/38b59e5ed90dc64520ac550f05f6230e48d9f441/patches/0005-media-iris-Recycle-decoder-buffers-for-non-display-p.patch
+  upstream: unknown
+  notes: Rebased onto 1370: the empty-buffer check tests V4L2_BUF_FLAG_LAST, which already covers PSC_LAST.
 - `patches/0500-ROCKNIX-set-boot-fanspeed.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0500-ROCKNIX-set-boot-fanspeed.patch
   upstream: unknown
@@ -833,6 +878,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/linux/dts/qcom/qcs8550-ayn-odin2mini.dts
 - `dts/qcs8550-ayn-odin2portal.dts`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/linux/dts/qcom/qcs8550-ayn-odin2portal.dts
+- `dts/qcs8550-ayn-odin2portal-vtdr6130.dts`
+  source: https://github.com/jsmith13/armada/blob/40a46ad4e8877f4f102ba5a42ccb296efd5e1b85/packages/kernel/dts/qcs8550-ayn-odin2portal-vtdr6130.dts
+  notes: Sets a distinct model string so OpenABL can select the display variant.
 - `dts/qcs8550-ayn-thor.dts`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/linux/dts/qcom/qcs8550-ayn-thor.dts
 - `dts/qcs8550-retroidpocket-rp6.dts`
@@ -1393,3 +1441,8 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/ROCKNIX/distribution/blob/abfdcfb57ff42180a50fca60a2a150641608d57e/projects/ROCKNIX/devices/SM8550/patches/linux/0508-ROCKNIX-rp6-panel-frame-length-calibration.patch
   upstream: local
   notes: Armada reimplements the RP6 interface for the Odin 3 Portal, whose init sequence reaches B1 through offset writes.
+
+- `patches/1308-drm-panel-vtdr6130-add-odin2portal.patch`
+  source: https://github.com/Eterst/armada/blob/4cb4a03b19f630e4f39ca666f153a1d0aeb0760b/packages/kernel/patches/1308-drm-panel-vtdr6130-add-odin2portal.patch
+  upstream: local
+  notes: Removes a redundant comment from the panel descriptor patch.

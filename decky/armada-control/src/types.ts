@@ -56,6 +56,7 @@ export interface GameTweak {
   fexConfig?: Record<string, string>;
   steamCompatTool?: string;
   steamResolution?: string;
+  hdr?: "game" | "auto" | "off";
   turnipDriver?: string;
   thunks?: Record<string, boolean>;
   [key: string]: any;
@@ -176,6 +177,8 @@ export interface InitialConfig {
   perf?: PerfInfo;
   cpuDeviceClass: string;
   rgbSupported: boolean;
+  hdrSupported: boolean;
+  autoHdrSupported: boolean;
   protonDefaults: string[];
   nativeResolution?: [number, number] | null;
   game?: GameRef | null;
@@ -227,7 +230,9 @@ export interface ControllerConfig {
 export type FullConfig = InitialConfig & ProfilesConfig & ControllerConfig & DeviceConfig & ExperimentalConfig & AboutConfig;
 export type ChargingSpeed = "bypass" | "slow" | "fast";
 
-export type Config = InitialConfig & Partial<ProfilesConfig & ControllerConfig & DeviceConfig & ExperimentalConfig & AboutConfig>;
+export type Config = InitialConfig & Partial<ProfilesConfig & ControllerConfig & DeviceConfig & ExperimentalConfig & AboutConfig> & {
+  viewedGame?: (GameRef & { installed?: boolean }) | null;
+};
 
 export interface DropdownChoice {
   data: string;

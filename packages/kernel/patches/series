@@ -138,6 +138,15 @@ v3_20261002_anandu_e_misc_fastrpc_fix_context_leak_and_hang_on_signal_interrupte
 0535-scsi-ufs-core-fast-abort-unsupported-query-idns.patch
 0536-scsi-ufs-core-dynamically-disable-timestamp-on-unsupported-devices.patch
 0537-usb-xhci-pci-renesas-let-the-controller-power-off-in-suspend.patch
+0538-scsi-ufs-core-keep-internal-commands-dispatchable-during-error-handling.patch
+0539-scsi-ufs-core-fix-a-deadlock-between-clock-scaling-and-device-commands.patch
+0539a-scsi-ufs-core-restore-jiffies-conversion-of-device-management-timeouts.patch
+0539b-scsi-ufs-core-remove-an-always-false-WARN_ONCE.patch
+0539c-scsi-ufs-core-add-a-helper-for-clearing-outstanding_reqs.patch
+0539d-scsi-ufs-core-fix-double-completion-in-ufshcd_clear_lu_cmds.patch
+0539e-scsi-ufs-core-fix-double-release-in-ufshcd_eh_timed_out.patch
+0539f-scsi-ufs-core-remove-completed-without-interrupt-path-in-ufshcd_abort.patch
+0539g-scsi-ufs-core-do-not-release-a-reserved-request-in-ufshcd_abort.patch
 0566-clk-qcom-gcc-sm8550-let-the-pcie-gdscs-collapse-in-suspend.patch
 0567-clk-qcom-gcc-sm8650-let-the-pcie-gdscs-collapse-in-suspend.patch
 0568-arm64-dts-qcom-sm8250-cpu-ddr-votes-active-only.patch
@@ -177,6 +186,11 @@ v9_20260801_sachin_garg_media_iris_cache_work_mode_in_iris_set_stage.patch
 1087-media-iris-release-gen1-input-internal-buffers-when-stopping-before-decode.patch
 1088-media-iris-defer-gen1-capture-setup-until-the-sequence-is-known.patch
 1089-media-iris-never-return-a-gen1-decoded-frame-stamped-zero.patch
+1037a-media-qcom-iris-Add-request-key-frame-support-for-encoder.patch
+1038-media-iris-allow-larger-capture-buffer-pools-on-HFI-gen2.patch
+1039-media-iris-add-deblocking-filter-controls-for-HFI-gen2.patch
+1040-media-iris-preserve-timestamps-on-error-buffers.patch
+1041-media-iris-recycle-decoder-buffers-for-non-display-pictures.patch
 
 # ============== System tweaks ==============
 0500-ROCKNIX-set-boot-fanspeed.patch
@@ -277,9 +291,10 @@ v2_20260420_neil_armstrong_arm64_qcom_sm8650_misc_enhancements.patch
 1022-wifi-ath12k-split-WCN7860-scans-by-firmware-ranges.patch
 1023-wifi-ath12k-protect-TX-during-associated-range-scans.patch
 
-# ============== AYN Odin 3 Portal ==============
+# ============== AYN Odin Portal panels ==============
 1304-drm-panel-vtdr6130-add-odin3portal.patch
 1305-drm-panel-vtdr6130-allow-calibrating-the-odin3portal-frame-length.patch
+1308-drm-panel-vtdr6130-add-odin2portal.patch
 
 # ============== LPASS clocks released in s2idle (7.3 backports + force suspend) ==============
 0557-ASoC-codecs-lpass-wsa-macro-switch-to-pm-clock-framework.patch

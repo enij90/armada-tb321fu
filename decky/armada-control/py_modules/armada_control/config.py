@@ -25,7 +25,9 @@ from .system import (
     swipe_gestures_enabled,
 )
 from .tweaks import (
+    auto_hdr_supported,
     fex_profile_labels,
+    hdr_supported,
     load_env_presets,
     load_fex_contract,
     load_tweak_defaults,
@@ -47,6 +49,8 @@ def build_initial_config(env=None, include_games=False):
         "cpuDeviceClass": env.get("ARMADA_SOC_CLASS", ""),
         "rgbSupported": rgb_supported(),
         "nativeResolution": native_resolution(),
+        "hdrSupported": hdr_supported(env),
+        "autoHdrSupported": auto_hdr_supported(env),
         "protonDefaults": [
             default.strip()
             for default in env.get("ARMADA_PROTON_DEFAULTS", "").split(":")

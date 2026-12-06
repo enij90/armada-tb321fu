@@ -51,6 +51,18 @@ while read -r name; do
     echo "- ${name} ${label}: ${url} at ${head}" >>"${notes}"
 done < <(printf '%s\n' FEX dxvk vkd3d-proton wine "${!COMPONENT_COMMITS[@]}" | LC_ALL=C sort -u)
 
+# A base bump that moves Proton's pin fails here, so a replacement cannot go backwards.
+for name in $(printf '%s\n' "${!REPLACED_COMPONENTS[@]}" | LC_ALL=C sort); do
+    read -r pin commit release <<<"${REPLACED_COMPONENTS[${name}]}"
+    tree=${src}/${name}
+    [[ "$(git -C "${tree}" rev-parse HEAD)" == "${pin}" ]] ||
+        { echo "${name} is not at Proton's pin ${pin}; recheck its replacement" >&2; exit 1; }
+    git -C "${tree}" fetch -q --filter=tree:0 origin "${commit}"
+    git -C "${tree}" checkout -q "${commit}"
+    git -C "${tree}" submodule update -q --init --recursive --filter=tree:0
+    echo "- ${name} ${release}: $(git -C "${tree}" remote get-url origin) at ${commit}" >>"${notes}"
+done
+
 sarek=${src}/dxvk-sarek
 git init -q "${sarek}"
 git -C "${sarek}" remote add origin "${SAREK_REPO}"
@@ -72,6 +84,10 @@ while read -r patch; do
     echo "- \`${patch}\`" >>"${notes}"
 done <<<"${patches}"
 
+# Game fixes: fail before the long build if one is wrong.
+python3 -B game-fixes/compile.py game-fixes/fixes /tmp/game_fixes.json
+echo -e "\nGame fixes: $(ls game-fixes/fixes/*.json | wc -l) in \`game-fixes/fixes/\`." >>"${notes}"
+
 # What configure.sh would write, minus its container-engine probe.
 cat >"${obj}/Makefile" <<EOF
 SRCDIR := ${src}
@@ -86,15 +102,18 @@ export CARGO_HOME=/tmp/cargo
 make -C "${obj}" CONTAINER=1 BASE_SOURCE_DATE_EPOCH="$(date +%s)" -j"$(nproc)" all
 
 mv "${obj}/dist" "${dist}"
+install -m 0644 game-fixes/game_fixes.py game-fixes/eac.py /tmp/game_fixes.json "${dist}/"
 
 read -r stamp name <"${dist}/version"
 echo "${stamp} ${name}-armada-${VERSION}" >"${dist}/version"
 
-for f in proton toolmanifest.vdf compatibilitytool.vdf \
+for f in proton game_fixes.py game_fixes.json eac.py toolmanifest.vdf compatibilitytool.vdf \
     files/bin-arm64/{wine,wineserver} \
     files/lib/wine/aarch64-unix/{ntdll.so,libarm64ecfex.so} \
     files/lib/wine/aarch64-windows/{ntdll,libarm64ecfex,libwow64fex}.dll \
     files/share/fex-emu/Config.json \
+    files/lib/aarch64-linux-gnu/{libavcodec.so.61,libavformat.so.61,libavutil.so.59} \
+    files/lib/aarch64-linux-gnu/gstreamer-1.0/{libgstlibav,libgstasf,libgstrealmedia,libgstmpegpsdemux,libgstmxf,libgstflv,libgstdash}.so \
     files/lib/wine/{dxvk,dxvk-sarek}/{aarch64,i386}-windows/d3d11.dll \
     files/lib/wine/vkd3d-proton/{aarch64,i386}-windows/d3d12core.dll \
     files/lib/wine/nvapi/aarch64-windows/nvapi64.dll; do
