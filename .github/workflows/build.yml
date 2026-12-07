@@ -206,6 +206,14 @@ jobs:
         id: chunkah_output
         run: ./.github/scripts/validate-chunkah-output.sh build
 
+      - name: Date the image
+        # --source-date-epoch 0 keeps the layer digests stable but dates the
+        # image (and so the ostree commit) 1970, which rpm-ostree status trips on.
+        run: |
+          set -euxo pipefail
+          sudo chown -R "$(id -u):$(id -g)" "${RUNNER_TEMP}/chunked"
+          ./.github/scripts/set-oci-created.sh "${RUNNER_TEMP}/chunked" "${{ steps.version.outputs.created }}"
+
       - name: Push container to GHCR
         id: push
         run: |
