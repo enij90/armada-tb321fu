@@ -17,3 +17,10 @@ fi
 echo "${TB321FU_FW_SHA256}  ${tarball}" | sha256sum -c -
 tar -xzf "${tarball}" -C / --no-same-owner usr/lib/firmware usr/share/qcom
 rm -f "${tarball}"
+
+# USB Ethernet firmware for r8152 (docks and dongles: RTL8153/8156/8157/8159).
+# 70-cleanup.sh deletes firmware/rtl_nic; the kernel looks in firmware/updates
+# first and the cleanup leaves it alone.
+mkdir -p /usr/lib/firmware/updates/rtl_nic
+cp -L /usr/lib/firmware/rtl_nic/rtl815[3-9]*.fw* /usr/lib/firmware/updates/rtl_nic/
+ls /usr/lib/firmware/updates/rtl_nic/rtl8153b-2.fw*
