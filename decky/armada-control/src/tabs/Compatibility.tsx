@@ -1,4 +1,5 @@
 import { showArmadaModal } from "../components/modalFocusView";
+import { toaster } from "@decky/api";
 import {
   DialogButton,
   DialogButtonPrimary,
@@ -14,6 +15,7 @@ import type { ComponentProps, ComponentType, Dispatch, MutableRefObject, ReactNo
 import { getCompatMappedAppids, getStartupInstalledGames, reapplyPerf, restartGameMode, saveCompatApplied } from "../backend";
 import { ButtonRow, LabelWithBadge, NoticeSection, SearchEdit, SearchInput, SectionDescription, SelectEdit, SliderEdit, Subsection, SupportingText, TextEdit, ToggleRow } from "../components/widgets";
 import { ArmadaConfirmModal, ArmadaDialogBody, ArmadaDialogFooter, ArmadaDialogHeader, ArmadaModalRoot } from "../components/ArmadaModalRoot";
+import { GameMaintenanceButton } from "../components/GameMaintenance";
 import { useModalView } from "../components/useModalView";
 import { LoadingState } from "../components/LoadingState";
 import type { BackendState } from "../hooks/useBackendState";
@@ -49,6 +51,9 @@ import {
 } from "../lib/steamCompat";
 import type { CompatTool } from "../lib/steamCompat";
 import type { Config, EnvPreset, GameRef, InstalledGame, TurnipDriver, Tweaks } from "../types";
+
+// Settings the live re-apply uses; the scheduler decides whether the CPU mask applies.
+const LIVE_PERF_KEYS = ["cores", "nice", "scheduler"];
 
 function cpulistError(text: string, cpuCount: number): string {
   const seen = new Set<number>();
@@ -310,7 +315,10 @@ function CurrentGameSection({ game, profile, canCreate, notInstalled, onOpen }: 
 }) {
   const target = `current:${game.appid}`;
   const title = t("gameLibrary.current");
-  return <CurrentGamePanel title={notInstalled ? <LabelWithBadge inline badge={t("gameLibrary.notInstalled")}>{title}</LabelWithBadge> : title}>
+  return <CurrentGamePanel title={<span className="armada-section-title-with-action">
+    {notInstalled ? <LabelWithBadge inline badge={t("gameLibrary.notInstalled")}>{title}</LabelWithBadge> : title}
+    <GameMaintenanceButton game={game} />
+  </span>}>
     <div data-game-target={target}>
       <GameHeading level={3}>
         <GameLabel key={game.appid} game={game} inactive={!notInstalled && profile?.enabled === false} />
@@ -1175,11 +1183,22 @@ function CompatibilitySettings({ config, setConfig, saveTweaksNow, tweaksRef, ga
   // "" in a dropdown means unset (fall back to global default / built-in).
   const perf = config.perf;
   const presetIds = ["all", ...(perf?.corePresets || []).map((option) => option.data)];
-  const coreOptions = [
-    { data: "", label: t("common.default") },
-    ...(perf?.corePresets || [{ data: "all", label: "All Cores" }]).map((option) => ({ ...option, label: translateLabel(option.label) })),
+  const corePresetOptions = (perf?.corePresets || [{ data: "all", label: "All Cores" }]).map((option) => ({ ...option, label: translateLabel(option.label) }));
+  // An unset default launches on all cores under EEVDF.
+  const defaultOption = (options: { data: string; label: string }[], value: unknown, unset: string) => {
+    if (editingDefault) return { data: "", label: t("common.default") };
+    const id = String(value ?? "");
+    const label = id ? options.find((option) => option.data === id)?.label ?? id : unset;
+    return { data: "", label: t("gameSettings.inherit", { value: label }) };
+  };
+  const unsetCoresLabel = corePresetOptions.find((option) => option.data === "all")?.label || translateLabel("All Cores");
+  const coreOptionsFor = (inherited: unknown) => [
+    defaultOption(corePresetOptions, inherited, unsetCoresLabel),
+    ...corePresetOptions,
     { data: "custom", label: t("common.custom") },
   ];
+  const coreOptions = coreOptionsFor(tweaks.global.cores);
+  const gsCoreOptions = coreOptionsFor(tweaks.global.gamescopeCores);
   const coresValue = String(draft.cores ?? "");
   const coresIsCustom = customCores || (coresValue !== "" && !presetIds.includes(coresValue));
   const cpuCount = perf?.cpuCount || 8;
@@ -1199,10 +1218,8 @@ function CompatibilitySettings({ config, setConfig, saveTweaksNow, tweaksRef, ga
     setCoresDraft(null);
     patchAdvanced({ cores: id || undefined });
   };
-  const schedulerOptions = [
-    { data: "", label: t("common.default") },
-    ...(perf?.schedulers || ["eevdf"]).map((name) => ({ data: name, label: name.toUpperCase() })),
-  ];
+  const schedulerChoices = (perf?.schedulers || ["eevdf"]).map((name) => ({ data: name, label: name.toUpperCase() }));
+  const schedulerOptions = [defaultOption(schedulerChoices, tweaks.global.scheduler, "EEVDF"), ...schedulerChoices];
   const restoreAdvanced = () => {
     if (advancedBusy.current || (editingDefault && !config.tweaksDefaults)) return;
     restoredAdvanced.current = true;
@@ -1243,24 +1260,6 @@ function CompatibilitySettings({ config, setConfig, saveTweaksNow, tweaksRef, ga
         onDelete={key ? () => deleteEnvVar(key) : undefined}
       />,
     );
-  };
-  const runningSelectedGame = !!game?.appid && game.appid === runtimeGame?.appid;
-  const onReapply = async () => {
-    if (advancedBusy.current || advancedDirty) return;
-    advancedBusy.current = true;
-    setAdvancedAction("applying");
-    setReapplyStatus(t("common.applying"));
-    try {
-      // flush the debounce: the daemon re-reads the on-disk tweaks
-      await saveTweaksNow((current) => current);
-      await reapplyPerf();
-      setReapplyStatus(t("compatibility.appliedToRunningGame"));
-    } catch (error) {
-      setReapplyStatus(String(error));
-    } finally {
-      advancedBusy.current = false;
-      setAdvancedAction(null);
-    }
   };
   const restartWithTweaks = async () => {
     setReapplyStatus(t("compatibility.restartingGameMode"));
@@ -1322,7 +1321,7 @@ function CompatibilitySettings({ config, setConfig, saveTweaksNow, tweaksRef, ga
       <SelectEdit
         label={t("compatibility.gamescopeCpuCores")}
         value={gsCoresIsCustom ? "custom" : gsCoresValue}
-        options={coreOptions}
+        options={gsCoreOptions}
         disabled={advancedSaving}
         onChange={(choice) => {
           const id = String(choice);
@@ -1432,6 +1431,15 @@ function CompatibilitySettings({ config, setConfig, saveTweaksNow, tweaksRef, ga
         return next;
       });
       markConfigFieldChange(setConfig, "tweaks", Object.keys(advancedPatch).map((key) => game ? ["games", game.appid, key] : ["global", key]));
+      const running = runtimeGame?.appid;
+      if (running && (!game || game.appid === running) && LIVE_PERF_KEYS.some((key) => key in advancedPatch)) {
+        setAdvancedAction("applying");
+        try {
+          await reapplyPerf();
+        } catch (error) {
+          toaster.toast({ title: t("compatibility.advancedSettings"), body: t("compatibility.applyRunningGameError", { error: String(error) }) });
+        }
+      }
       advancedBusy.current = false;
       closeAdvanced();
       if (restartRequired) confirmGameModeRestart();
@@ -1461,12 +1469,9 @@ function CompatibilitySettings({ config, setConfig, saveTweaksNow, tweaksRef, ga
         {reapplyStatus ? <Field label={t("common.status")} description={reapplyStatus} bottomSeparator="none" /> : null}
       </ArmadaDialogBody>
       <ArmadaDialogFooter>
-        <DialogButtonPrimary disabled={advancedSaving || !advancedDirty || !!gsCoresError || !!coresError} onClick={() => { void saveAdvanced(); }}>{advancedAction === "saving" ? t("common.saving") : t("common.saveChanges")}</DialogButtonPrimary>
+        <DialogButtonPrimary disabled={advancedSaving || !advancedDirty || !!gsCoresError || !!coresError} onClick={() => { void saveAdvanced(); }}>{advancedAction === "saving" ? t("common.saving") : advancedAction === "applying" ? t("common.applying") : t("common.saveChanges")}</DialogButtonPrimary>
         <DialogButton disabled={advancedSaving} onClick={closeAdvanced}>{t("common.cancel")}</DialogButton>
         <DialogButton disabled={advancedSaving || (editingDefault && !config.tweaksDefaults)} onClick={restoreAdvanced}>{t("common.resetToDefault")}</DialogButton>
-        {runningSelectedGame ? (
-          <DialogButton disabled={advancedSaving || advancedDirty} onClick={() => { void onReapply(); }}>{advancedAction === "applying" ? t("common.applying") : t("compatibility.reapplyRunningGame")}</DialogButton>
-        ) : null}
       </ArmadaDialogFooter>
     </ArmadaModalRoot>,
   );
