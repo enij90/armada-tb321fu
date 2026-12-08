@@ -24,4 +24,5 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
 - `patches/0010-fix-evdev-keep-the-Legion-G9-Legion-button-held-through-chords.patch`
   source: armada
   notes: The Legion G9 (3537:1134) hides BTN_MODE while another button is held with it;
-  keep it held through the chord and delay its release by 200 ms.
+  keep it held through the chord and delay its release by 200 ms. Skipped on the patched G9
+  firmware (it has BTN_TRIGGER_HAPPY1..4 and reports Legion as pressed).

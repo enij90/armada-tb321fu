@@ -12,8 +12,14 @@ only once it has stayed up for 200 ms (cancelled if it comes back). A lone
 Legion press is delayed by that much on release; a long press still powers
 the controller off.
 
+The patched G9 firmware (github.com/enij90/legion-g9-firmware) reports
+Legion exactly as pressed, so the delayed release there is pure lag. Its
+report descriptor adds HID buttons 17-20 (BTN_TRIGGER_HAPPY1..4), which the
+stock firmware never has: skip the filter when the device has
+BTN_TRIGGER_HAPPY3 (the M button).
+
 diff --git a/src/input/source/evdev/gamepad.rs b/src/input/source/evdev/gamepad.rs
-index 321eed9..64c53dc 100644
+index fbe2a82..d582081 100644
 --- a/src/input/source/evdev/gamepad.rs
 +++ b/src/input/source/evdev/gamepad.rs
 @@ -1,6 +1,10 @@
@@ -28,7 +34,7 @@ index 321eed9..64c53dc 100644
  
  use evdev::{
      AbsInfo, AbsoluteAxisCode, AttributeSetRef, Device, EventType, FFEffect, FFEffectData,
-@@ -106,6 +110,99 @@ mod sharing_tests {
+@@ -110,6 +114,108 @@ mod sharing_tests {
      }
  }
  
@@ -39,6 +45,15 @@ index 321eed9..64c53dc 100644
 +/// target as one, and release it only once it stayed up for a while.
 +const LEGION_G9_ID: (u16, u16) = (0x3537, 0x1134);
 +const LEGION_RELEASE_DELAY: Duration = Duration::from_millis(200);
++
++/// The patched G9 firmware (github.com/enij90/legion-g9-firmware) reports
++/// Legion exactly as pressed, and its report descriptor adds HID buttons
++/// 17-20 (BTN_TRIGGER_HAPPY1..4, M is BTN_TRIGGER_HAPPY3), which the stock
++/// firmware never has. Only the stock firmware needs the chord filter: with
++/// the patched one its delayed release is pure lag.
++fn needs_legion_chords(id: (u16, u16), keys: Option<&AttributeSetRef<KeyCode>>) -> bool {
++    id == LEGION_G9_ID && !keys.is_some_and(|keys| keys.contains(KeyCode::BTN_TRIGGER_HAPPY3))
++}
 +// Hat axes share the held set with key codes, offset out of the key range.
 +const HAT_ID_BASE: u16 = 0x1000;
 +
@@ -128,7 +143,7 @@ index 321eed9..64c53dc 100644
  /// Source device implementation for evdev gamepads
  pub struct GamepadEventDevice {
      device: Device,
-@@ -116,6 +213,7 @@ pub struct GamepadEventDevice {
+@@ -120,6 +226,7 @@ pub struct GamepadEventDevice {
      ff_effects_deck: Option<i16>,
      ff_effects_rumble: Option<i16>,
      hat_state: HashMap<AbsoluteAxisCode, i32>,
@@ -136,18 +151,18 @@ index 321eed9..64c53dc 100644
  }
  
  impl SourceDriver<GamepadEventDevice> {
-@@ -152,6 +250,10 @@ impl GamepadEventDevice {
+@@ -156,6 +263,10 @@ impl GamepadEventDevice {
          // Create an event translator if a capability map was given
          let translator = capability_map.map(|map| EventTranslator::new(&map, axes_info.clone()));
  
 +        let id = device.input_id();
-+        let legion_chords = ((id.vendor(), id.product()) == LEGION_G9_ID)
++        let legion_chords = needs_legion_chords((id.vendor(), id.product()), device.supported_keys())
 +            .then(LegionChordFilter::default);
 +
          Ok(Self {
              device,
              axes_info,
-@@ -161,6 +263,7 @@ impl GamepadEventDevice {
+@@ -165,6 +276,7 @@ impl GamepadEventDevice {
              ff_effects_deck: None,
              ff_effects_rumble: None,
              hat_state: HashMap::new(),
@@ -155,7 +170,7 @@ index 321eed9..64c53dc 100644
          })
      }
  
-@@ -523,14 +626,24 @@ impl SourceInputDevice for GamepadEventDevice {
+@@ -584,14 +696,24 @@ impl SourceInputDevice for GamepadEventDevice {
              native_events.extend(translator.poll());
          }
  
@@ -184,7 +199,7 @@ index 321eed9..64c53dc 100644
                      _ => {
                          log::trace!("Failed to fetch events: {:?}", err);
                          let msg = format!("Failed to fetch events: {:?}", err);
-@@ -538,10 +651,16 @@ impl SourceInputDevice for GamepadEventDevice {
+@@ -599,10 +721,16 @@ impl SourceInputDevice for GamepadEventDevice {
                      }
                  },
              };
@@ -203,7 +218,7 @@ index 321eed9..64c53dc 100644
  
          // Convert the events into native events if no translator exists
          if self.translator.is_none() {
-@@ -830,3 +949,91 @@ impl Debug for GamepadEventDevice {
+@@ -916,3 +1044,103 @@ impl Debug for GamepadEventDevice {
  fn normalize_unsigned_value(raw_value: f64, max: f64) -> f64 {
      raw_value / max
  }
@@ -211,6 +226,7 @@ index 321eed9..64c53dc 100644
 +#[cfg(test)]
 +mod legion_chord_tests {
 +    use super::*;
++    use evdev::AttributeSet;
 +
 +    fn key(code: KeyCode, value: i32) -> InputEvent {
 +        InputEvent::new(EventType::KEY.0, code.0, value)
@@ -293,5 +309,16 @@ index 321eed9..64c53dc 100644
 +        let b = KeyCode::BTN_EAST;
 +        assert_eq!(keys(&filter.filter(vec![key(b, 1), key(b, 0)])), vec![(b.0, 1), (b.0, 0)]);
 +        assert!(filter.poll().is_none());
++    }
++
++    #[test]
++    fn only_the_stock_g9_firmware_gets_the_filter() {
++        let stock = AttributeSet::from_iter([KeyCode::BTN_SOUTH, KeyCode::BTN_MODE]);
++        let mut patched = AttributeSet::from_iter([KeyCode::BTN_SOUTH, KeyCode::BTN_MODE]);
++        patched.insert(KeyCode::BTN_TRIGGER_HAPPY3);
++        assert!(needs_legion_chords(LEGION_G9_ID, Some(&stock)));
++        assert!(needs_legion_chords(LEGION_G9_ID, None));
++        assert!(!needs_legion_chords(LEGION_G9_ID, Some(&patched)));
++        assert!(!needs_legion_chords((0x045e, 0x028e), Some(&stock)));
 +    }
 +}
