@@ -48,30 +48,45 @@ adaptive brightness, the three cameras and the Legion G9 controller.
   restarts. Android's battery care limit (70–80%), which the battery firmware keeps, is cleared at boot.
 - At 3% the tablet powers off instead of suspending, also while asleep: a flat battery could
   leave it unable to start, even on the charger, until a forced reset.
+- **Charging Mode** in Armada Control → Settings: Fast, Slow (about 10 W) or Bypass, which
+  runs the tablet from USB power without charging the battery. It is kept across restarts.
+- **Charging while off:** plugging a charger into the switched-off tablet starts it, but
+  it keeps the screen off and charges instead of going to Game Mode. A short press of Power
+  shows the charge, holding Power for 1 second starts the tablet, and unplugging the
+  charger turns it off again. It still goes through GRUB and the start of Armada's boot,
+  so it is not the same as Android's charging screen.
 
 ## Recent changes
 
 This update:
 
-- **Charge limit kept across restarts**, also the one set in KDE. At the limit the tablet
-  shows "Not charging" instead of "Charging", and raising Steam's limit lets it charge
-  again right away.
-- **Cameras in apps:** camera apps (for example GNOME Snapshot from Flathub) list all three
-  cameras, and pictures are upright. Stopping or switching a camera no longer freezes the app.
-- **Cameras on more tablets:** some units power the cameras with a different chip
-  (WL2868C). On those the cameras did not show up at all; now they work.
-- **Camera colours:** the cameras use colour and black level settings taken from the
-  tablet's own Android tuning.
-- **GPU up to 903 MHz**, the same top clock as on Android.
-- **Armada upstream updates up to November 30:**
-  - Armada Control redesigned: global and per-game settings, device settings in their own tabs;
-  - the Armada Store reads its app list online, has an Updates screen with Update All, and
-    installs Proton builds (Armada Proton, GE-Proton, DroidDeck Proton) and Turnip drivers;
-  - Armada Proton runs Diablo II: Resurrected, Call of Duty: Black Ops III and
-    Crash Bandicoot N. Sane Trilogy;
-  - emulators, frontends and their setup move to a new plugin, Armada Emulation.
+- **Charging while off:** with a charger plugged into the switched-off tablet, it keeps
+  the screen off and charges instead of booting to Game Mode (details under Battery).
+- **Charging Mode** selector in Armada Control → Settings: Fast, Slow (about 10 W) or
+  Bypass (runs from USB power without charging). It replaces the bypass toggle and is kept
+  across restarts.
+- Steam's charge limit option no longer goes missing after the first boot following an install.
+- The boot slot in use is marked successful, instead of always slot A.
+- USB Ethernet docks and dongles (RTL8153/8156) get their firmware and work.
+- USB-C displays: video is re-armed after link maintenance (fix by Rayek, armada-os/armada#992).
+- Legion G9 on my patched firmware: the Legion button is no longer released 200 ms late.
+- `rpm-ostree status` works again (images are dated).
+- cdsprpcd stays off on this tablet: there is no cDSP runtime for it.
+- **Armada upstream updates up to December 10:**
+  - Mesa 26.3.1, Turnip fixes (P3R, DOOM, DIRT 5, UE5 Nanite GPU hangs) and fewer cache flushes;
+  - Armada Proton 11.0-20261203-4: game prerequisites (WebView2, GameInput) installed
+    automatically, Borderlands without the 2K launcher, hybrid ARM64X DLLs, Java games
+    (for example Slay the Spire) no longer hang or crash at start, Mafia: Definitive Edition
+    no longer freezes at start;
+  - Decky Loader matched to the Steam client's UI (3.x or 4.x);
+  - Auto HDR per game and per-game data maintenance in Armada Control, CPU settings applied on Save;
+  - armada-powerd drives Plasma's power profiles in Desktop Mode;
+  - UFS storage hang backports, iris VA-API encoder fixes, MangoHud GPU memory on unified memory;
+  - WirePlumber fix for muffled voices.
 
-Previous updates: November 26, Flip Screen in Armada Control, the broken column on scaled
+Previous updates: December 1, charge limit kept across restarts, cameras in apps and on
+units with the WL2868C chip, camera colours from the Android tuning, GPU up to 903 MHz;
+November 26, Flip Screen in Armada Control, the broken column on scaled
 USB-C displays fixed, hardware video decoding through VA-API and WireGuard VPN support;
 November 18, the long-side USB-C port at USB 3 speed, HDR, DSC and HBR3 on USB-C displays,
 Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed in the
