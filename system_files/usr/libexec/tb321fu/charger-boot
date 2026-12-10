@@ -1,0 +1,87 @@
+#!/bin/bash
+# Lenovo TB321FU: did the charger power the tablet on? Decided once per boot,
+# in the initramfs when possible (before the splash paints), and kept in
+# /run/tb321fu/charger-boot for the rest of the boot: "hold" (charger power-on,
+# the boot waits in tb321fu-charger-hold), "released" (Power was held, boot
+# on) or "normal".
+#
+# The PMK8550 PBS firmware logs every power-on sequence in two SDAMs
+# (0x7400/0x7500, the layout of Qualcomm's pmic-pon-log), with the "PON
+# trigger received" events of each power-on. A charger power-on has the USB
+# plug-in trigger alone; a reboot with the cable in also logs it, but with
+# HARD_RESET (0x0085), and the power key adds KPDPWR_N (0x0087).
+#
+#   charger-boot           exit 0 if the boot holds, 1 otherwise
+#   charger-boot --splash  exit 0 if the splash may run (ExecCondition)
+#   charger-boot --release mark the hold as over
+set -u
+
+STATE=/run/tb321fu/charger-boot
+REGS=/sys/kernel/debug/regmap/0-00/registers   # PMK8550, SID 0
+SDAM0=$((0x7400)); LINE=9                       # "7400: xx\n"
+FIFO_START=$((0x4b)); FIFO_END=$((0xbf))
+
+decide() {
+    grep -q "lenovo,tb321fu" /proc/device-tree/compatible 2>/dev/null || { echo normal; return; }
+    [[ -r $REGS ]] || mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null
+    local -a reg=()
+    local addr val
+    while read -r addr val; do
+        reg+=($((16#$val)))
+    done < <(dd if="$REGS" bs=$LINE skip=$SDAM0 count=512 2>/dev/null)
+    (( ${#reg[@]} == 512 )) || { echo normal; return; }
+
+    local count=$((reg[0x45] + 1)) push=${reg[0x46]} psdam=${reg[0x47]}
+    local size=$((FIFO_END - FIFO_START + 1))
+    (( count <= 2 && push >= FIFO_START && push <= FIFO_END && psdam < count )) || { echo normal; return; }
+    local -a fifo=()
+    local i j
+    for ((i = 0; i < count; i++)); do
+        for ((j = FIFO_START; j <= FIFO_END; j++)); do fifo+=(${reg[i * 0x100 + j]}); done
+    done
+    local total=$((count * size)) n=$((count * size / 4))
+    local end=$((psdam * size + push - FIFO_START))
+    local start=$(((end - n * 4 + total) % total))   # oldest entry, ring taken as full
+
+    # Entries (state event data); remember those of the last power-on: the
+    # OFF-state (0x05) triggers (event 0x01) right before the last PON_SEQ_START (0x0d).
+    local -a st=() ev=() data=()
+    local k b0 b1 b2 b3
+    for ((i = 0; i < n; i++)); do
+        k=$((start + i * 4))
+        b0=${fifo[k % total]}; b1=${fifo[(k + 1) % total]}
+        b2=${fifo[(k + 2) % total]}; b3=${fifo[(k + 3) % total]}
+        (( b0 | b1 | b2 | b3 )) || continue
+        st+=($b0); ev+=($b1); data+=($((b2 << 8 | b3)))
+    done
+    local last=-1
+    for ((i = 0; i < ${#ev[@]}; i++)); do (( ev[i] == 0x0d )) && last=$i; done
+    local usb=0 other=0 codes=""
+    for ((i = last - 1; i >= 0 && last > 0; i--)); do
+        (( st[i] == 0x05 )) || break
+        (( ev[i] == 0x01 )) || continue
+        codes+=" $(printf '0x%04x' "${data[i]}")"
+        # PM8550B USB_IN: peripheral 0x1c, IRQ 2 (0x71c2).
+        if (( (data[i] >> 4 & 0xff) == 0x1c && (data[i] & 7) == 2 )); then usb=1; else other=1; fi
+    done
+    echo "power-on triggers:${codes:- none}" >&2
+    if (( usb && !other )); then echo hold; else echo normal; fi
+}
+
+state() {
+    if [[ ! -s $STATE ]]; then
+        mkdir -p "${STATE%/*}"
+        decide > "$STATE.tmp" && mv -f "$STATE.tmp" "$STATE"
+        if [[ $(<"$STATE") == hold ]]; then
+            # Dark from here on: the panel lights up as the DPU binds.
+            for bl in /sys/class/backlight/*/brightness; do echo 0 > "$bl"; done 2>/dev/null
+        fi
+    fi
+    cat "$STATE"
+}
+
+case "${1:-}" in
+    --splash) [[ $(state) != hold ]] ;;
+    --release) mkdir -p "${STATE%/*}"; echo released > "$STATE" ;;
+    *) [[ $(state) == hold ]] ;;
+esac

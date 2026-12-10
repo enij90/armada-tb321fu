@@ -1,0 +1,16 @@
+[Unit]
+Description=Lenovo TB321FU: stay dark and charge when the charger powered it on
+ConditionFirmware=device-tree-compatible(lenovo,tb321fu)
+After=local-fs.target sys-kernel-debug.mount systemd-logind.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=infinity
+# logind suspends on Power (HandlePowerKey=suspend): keep the key for the
+# hold, only while this runs.
+ExecStart=/usr/bin/systemd-inhibit --what=handle-power-key --mode=block --who=tb321fu-charger-hold --why="Charging while off" /usr/libexec/tb321fu/charger-hold
+
+[Install]
+WantedBy=multi-user.target

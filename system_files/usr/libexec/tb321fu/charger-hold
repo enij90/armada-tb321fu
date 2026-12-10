@@ -1,0 +1,176 @@
+#!/usr/bin/python3
+"""Lenovo TB321FU: plugging a charger into the switched-off tablet powers it
+on, and it used to boot all the way into Game Mode. When the charger is what
+powered it on (charger-boot decides, in the initramfs, and keeps the splash
+off), hold the boot here, before the display manager: screen dark, battery
+charging. A short press of Power shows the charge on the splash for a few
+seconds, holding Power for 1 s starts the system, and unplugging the charger
+turns the tablet off again.
+"""
+import os
+import select
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CHECK = "/usr/libexec/tb321fu/charger-boot"
+SPLASH = "/usr/libexec/armada/armada-splash-launcher"
+SPLASH_STATUS = "/usr/libexec/armada/armada-splash-progress"
+SPLASH_UNITS = ("armada-splash-early.service", "armada-splash-stall.service")
+
+KEY_POWER, EV_KEY = 116, 1
+INPUT_EVENT = struct.Struct("llHHi")
+HOLD_S, SHOW_S, UNPLUG_S = 1.0, 5.0, 5.0
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def supply(kind, attr):
+    for ps in Path("/sys/class/power_supply").iterdir():
+        try:
+            if (ps / "type").read_text().strip() == kind:
+                yield (ps / attr).read_text().strip()
+        except OSError:
+            pass
+
+
+def charger_online():
+    """True/False, or None while the ADSP charger is not up yet."""
+    states = list(supply("USB", "online")) + list(supply("Mains", "online"))
+    if not states:
+        return None
+    return "1" in states
+
+
+def battery():
+    return next(supply("Battery", "capacity"), "?")
+
+
+def power_keys():
+    fds = []
+    for dev in Path("/sys/class/input").glob("event*"):
+        try:
+            words = (dev / "device/capabilities/key").read_text().split()
+        except OSError:
+            continue
+        mask = 0
+        for i, w in enumerate(reversed(words)):
+            mask |= int(w, 16) << (64 * i)
+        if mask >> KEY_POWER & 1:
+            try:
+                fds.append(os.open(f"/dev/input/{dev.name}", os.O_RDONLY | os.O_NONBLOCK))
+            except OSError:
+                pass
+    return fds
+
+
+def backlight_off():
+    for bl in Path("/sys/class/backlight").glob("*/brightness"):
+        try:
+            bl.write_text("0")
+        except OSError:
+            pass
+
+
+class Splash:
+    """The Armada splash, run only while the charge is shown."""
+
+    def __init__(self):
+        self.proc = None
+
+    def show(self, text):
+        subprocess.run([SPLASH_STATUS, text], check=False)
+        if self.proc is not None and self.proc.poll() is None:
+            return
+        if subprocess.run(["pgrep", "-f", "^@?armada-splash "], capture_output=True).returncode == 0:
+            # A drawer already runs (one from the initramfs): light it up.
+            for bl in Path("/sys/class/backlight").iterdir():
+                try:
+                    top = int((bl / "max_brightness").read_text())
+                    (bl / "brightness").write_text(str(top * 3 // 4))
+                except (OSError, ValueError):
+                    pass
+            return
+        # The launcher lights the panel to its boot brightness.
+        self.proc = subprocess.Popen([SPLASH])
+
+    def hide(self):
+        if self.proc is not None and self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(3)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+        self.proc = None
+        backlight_off()
+
+
+def release(splash):
+    """Boot on, with the normal splash up to the session."""
+    splash.hide()
+    subprocess.run([CHECK, "--release"], check=False)
+    subprocess.run(["systemctl", "start", "--no-block", *SPLASH_UNITS], check=False)
+
+
+def hold():
+    keys = power_keys()
+    splash = Splash()
+    if not keys:
+        log("no power key input, booting")
+        release(splash)
+        return
+    backlight_off()
+    pressed = shown = unplugged = None
+    seen_online = False
+    while True:
+        ready, _, _ = select.select(keys, [], [], 0.25)
+        for fd in ready:
+            try:
+                data = os.read(fd, INPUT_EVENT.size * 32)
+            except OSError:
+                continue
+            for off in range(0, len(data) - INPUT_EVENT.size + 1, INPUT_EVENT.size):
+                _, _, etype, code, value = INPUT_EVENT.unpack_from(data, off)
+                if etype != EV_KEY or code != KEY_POWER:
+                    continue
+                if value == 1:
+                    pressed = shown = time.monotonic()
+                    splash.show(f"Charging {battery()} % · Hold Power to start")
+                elif value == 0:
+                    pressed = None
+        now = time.monotonic()
+        if pressed is not None and now - pressed >= HOLD_S:
+            log("Power held: booting")
+            release(splash)
+            return
+        if shown is not None and now - shown > SHOW_S:
+            splash.hide()
+            shown = None
+        online = charger_online()
+        if online:
+            seen_online, unplugged = True, None
+        elif online is False and seen_online:
+            # Only once the charger was seen: before the ADSP is up it reads
+            # offline even with the cable in.
+            unplugged = unplugged or now
+            if now - unplugged > UNPLUG_S:
+                log("charger unplugged: powering off")
+                splash.hide()
+                subprocess.run(["systemctl", "poweroff"], check=False)
+                return
+
+
+def main():
+    if subprocess.run([CHECK], check=False).returncode != 0:
+        return 0
+    log(f"powered on by the charger, battery {battery()} %: holding the boot")
+    hold()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
