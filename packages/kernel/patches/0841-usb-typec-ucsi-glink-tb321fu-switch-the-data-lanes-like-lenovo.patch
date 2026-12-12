@@ -61,7 +61,7 @@ same, and start on C1 so a lone charger on the long side sees the state
 +	    opmode != UCSI_CONSTAT_PWR_OPMODE_BC)
 +		return 1;
 +	if (type == UCSI_CONSTAT_PARTNER_TYPE_UFP && pd)
-+		return 0;	/* DisplayPort sink */
++		return con->num == 1 ? 0 : -1;	/* DP sink: Lenovo clears only C1 */
 +
 +	return -1;
 +}
