@@ -1,0 +1,42 @@
+#!/bin/bash
+# The volume keys are wired for landscape, so in portrait the top key lowers
+# the volume. Swap kmix's global shortcuts by the internal panel's rotation.
+# KScreen rotations: 1 none, 2 left, 4 inverted, 8 right.
+SWAP=" ${VOLKEY_SWAP_ROTATIONS:-1 2} "
+UP=16777330 DOWN=16777328 SHIFT=33554432
+
+set_keys() {  # action [key]
+    if [ -n "${2:-}" ]; then
+        busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel \
+            setShortcutKeys "asa(ai)u" 4 kmix "$1" "" "" 1 1 "$2" 6 >/dev/null
+    else
+        busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel \
+            setShortcutKeys "asa(ai)u" 4 kmix "$1" "" "" 0 6 >/dev/null
+    fi
+}
+apply() {  # increase_key decrease_key
+    set_keys increase_volume; set_keys increase_volume_small
+    set_keys decrease_volume "$2"; set_keys decrease_volume_small $(( $2 + SHIFT ))
+    set_keys increase_volume "$1"; set_keys increase_volume_small $(( $1 + SHIFT ))
+}
+rotation() {
+    kscreen-doctor -j 2>/dev/null | python3 -c '
+import json, sys
+for o in json.load(sys.stdin)["outputs"]:
+    if o["name"].startswith("DSI"):
+        print(o["rotation"])
+        break' 2>/dev/null
+}
+last=""
+check() {
+    local r; r=$(rotation); [ -n "$r" ] || return
+    [ "$r" = "$last" ] && return
+    last=$r
+    if [[ "$SWAP" == *" $r "* ]]; then apply "$DOWN" "$UP"; echo "rotation $r: swapped"
+    else apply "$UP" "$DOWN"; echo "rotation $r: normal"; fi
+}
+check
+# KWin rotates the screen a moment after the accelerometer reports.
+monitor-sensor --accel 2>/dev/null | while read -r line; do
+    case $line in *orientation*) sleep 1.5; check;; esac
+done
