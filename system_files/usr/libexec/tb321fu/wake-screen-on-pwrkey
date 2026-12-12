@@ -1,0 +1,11 @@
+#!/bin/bash
+# Plasma leaves the screen off when the power key wakes the system from
+# PowerDevil's idle suspend; the press is consumed as the wake event.
+# Remove once Plasma turns the screen on by itself.
+IRQ=$(awk -F: '/pmic_pwrkey/ {gsub(/ /,"",$1); print $1; exit}' /proc/interrupts)
+gdbus monitor --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1 |
+while read -r line; do
+    [[ $line == *"PrepareForSleep (false,)"* ]] || continue
+    [[ $(cat /sys/power/pm_wakeup_irq 2>/dev/null) == "$IRQ" ]] || continue
+    kscreen-doctor --dpms on >/dev/null 2>&1 && echo "woken by the power key: screen on"
+done
