@@ -434,3 +434,8 @@ CONFIG_DMABUF_HEAPS_SYSTEM=y
 # TB321FU: the kernel Image ships in super separately from the rootfs modules; let
 # modules built against an older vmlinux load without BTF instead of being refused
 CONFIG_MODULE_ALLOW_BTF_MISMATCH=y
+# TB321FU: rtc0 is rtc-efi and its SetTime fails (-EINVAL). With chrony rtcsync
+# the NTP 11-minute mode retries it ~100 times a second for ever, and each try
+# bumps the rtc-efi.0 wakeup counter: PowerDevil then takes a power key wake for
+# a timer and leaves the screen off (#17). The clock is kept by rtc-offset on rtc1.
+# CONFIG_RTC_SYSTOHC is not set
