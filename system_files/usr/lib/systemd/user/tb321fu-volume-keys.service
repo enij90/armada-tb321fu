@@ -1,0 +1,13 @@
+[Unit]
+Description=Swap the volume keys by screen rotation
+ConditionFirmware=device-tree-compatible(lenovo,tb321fu)
+PartOf=plasma-workspace.target
+After=plasma-workspace.target
+
+[Service]
+ExecStart=/usr/libexec/tb321fu/volume-keys
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=plasma-workspace.target
