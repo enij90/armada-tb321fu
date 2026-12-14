@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/ShadowBlip/InputPlumber/main/rootfs/usr/share/inputplumber/schema/composite_device_v1.json
-# Lenovo Legion Tab Gen 3 (TB321FU) with its Legion G9 controller attached.
+# Lenovo Legion Tab Gen 3 (TB321FU) with its Legion G9 or G7 controller attached.
+# Each pad has its own capability map; the tablet's IMU and vibration serve both.
 # With Armada's default controller type the G9 reaches Steam as a Steam Deck
 # controller, so Legion+button shortcuts behave as on a Deck (InputPlumber
 # patch 0006 keeps Legion held through them). The tablet's IMU (via SSC) is
@@ -22,6 +23,14 @@ source_devices:
       product_id: "1134"
       handler: event*
     capability_map_id: lenovo_legion_g9
+  # Legion G7: "*G7" matches its gamepad node and not "... G7 Consumer Control".
+  - group: gamepad
+    evdev:
+      name: "*G7"
+      vendor_id: "3537"
+      product_id: "1129"
+      handler: event*
+    capability_map_id: lenovo_legion_g7
   # The tablet's accelerometer + gyroscope, read from the SSC over FastRPC.
   - group: imu
     fastrpc:
@@ -51,6 +60,14 @@ source_devices:
     blocked: true
     evdev:
       name: GameSir Legion Gaming Controller G9 Consumer Control
+      handler: event*
+  # The stock G7 Screenshot button sends volume down + power here.
+  - group: keyboard
+    blocked: true
+    evdev:
+      name: "*G7 Consumer Control"
+      vendor_id: "3537"
+      product_id: "1129"
       handler: event*
 options:
   auto_manage: true
