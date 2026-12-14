@@ -100,6 +100,7 @@ systemctl --global enable steamos-manager-session-cleanup.service
 systemctl --global enable armada-steam-default-session.service
 systemctl --global enable armada-steam-charging-eta.service
 systemctl --global enable tb321fu-volume-keys.service
+systemctl --global enable tb321fu-color-profile.service
 systemctl enable armada-bootimg-sync.service
 systemctl enable armada-esp-rename.service
 systemctl enable armada-boot-hotkeys.service

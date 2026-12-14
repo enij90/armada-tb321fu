@@ -1,0 +1,14 @@
+#!/bin/bash
+# Once per user, give KWin the panel colour profile (P3, gamma 2.2). Over DSI
+# the panel has no EDID, so KWin would take it for sRGB and stretch sRGB colours
+# over the whole P3 gamut. After the first run the setting is the user's.
+set -u
+marker="${XDG_STATE_HOME:-$HOME/.local/state}/tb321fu/color-profile-set"
+[ -e "$marker" ] && exit 0
+icc=/usr/share/color/icc/tb321fu-p3.icc
+for _ in $(seq 1 30); do
+    kscreen-doctor -o 2>/dev/null | grep -q "DSI-1" && break
+    sleep 1
+done
+kscreen-doctor "output.DSI-1.iccprofile.$icc" output.DSI-1.colorProfileSource.ICC || exit 1
+mkdir -p "${marker%/*}" && touch "$marker"
