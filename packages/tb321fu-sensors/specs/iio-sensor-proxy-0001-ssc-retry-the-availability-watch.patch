@@ -1,0 +1,88 @@
+From: enij90 <226572015+enij90@users.noreply.github.com>
+Subject: [PATCH] ssc: retry the availability watch until the SSC is up
+
+ssc_sensor_wait_for_data_type() fails at once when the SSC QMI service is
+not registered yet. The callback then only logged it and left the driver
+pending, so the sensor was never tried again: started a few seconds
+before the sensor core, the proxy reported HasAccelerometer = false until
+it was restarted. Retry the watch once a second for a minute.
+
+Also watch every SSC sensor when the FastRPC device shows up after the
+proxy: the hotplug path stopped at the first one, proximity.
+
+Reported-by: OolaaPleur (enij90/armada-tb321fu#21)
+---
+--- a/src/iio-sensor-proxy.c
++++ b/src/iio-sensor-proxy.c
+@@ -142,8 +142,16 @@
+ typedef struct {
+ 	SensorData *data;
+ 	DriverType type;
++	guint retries;
+ } SscAvailabilityRequest;
+ 
++#define SSC_AVAILABILITY_RETRY_S 1
++#define SSC_AVAILABILITY_MAX_RETRIES 60
++
++static void ssc_availability_ready_cb (GObject *source,
++				       GAsyncResult *result,
++				       gpointer user_data);
++
+ static gboolean
+ driver_is_ssc (SensorDriver *driver)
+ {
+@@ -170,6 +178,24 @@
+ 	}
+ }
+ 
++static gboolean
++ssc_availability_retry_cb (gpointer user_data)
++{
++	SscAvailabilityRequest *request = user_data;
++
++	/* The FastRPC device went away in the meantime */
++	if (!request->data->pending_drivers[request->type]) {
++		g_free (request);
++		return G_SOURCE_REMOVE;
++	}
++
++	ssc_sensor_wait_for_data_type (ssc_data_type_for_driver_type (request->type),
++				       NULL,
++				       ssc_availability_ready_cb,
++				       request);
++	return G_SOURCE_REMOVE;
++}
++
+ static void
+ ssc_availability_ready_cb (GObject *source,
+ 			   GAsyncResult *result,
+@@ -186,6 +212,18 @@
+ 		g_debug ("SSC %s SUID availability watch failed: %s",
+ 			 driver_type_to_str (type),
+ 			 error ? error->message : "unavailable");
++		/* The watch itself fails while the SSC QMI service is not up yet */
++		if (data->pending_drivers[type] &&
++		    request->retries++ < SSC_AVAILABILITY_MAX_RETRIES) {
++			g_timeout_add_seconds (SSC_AVAILABILITY_RETRY_S,
++					       ssc_availability_retry_cb,
++					       request);
++			return;
++		}
++		g_warning ("SSC %s sensor unavailable, giving up",
++			   driver_type_to_str (type));
++		data->pending_drivers[type] = NULL;
++		g_clear_object (&data->pending_udev_devices[type]);
+ 		g_free (request);
+ 		return;
+ 	}
+@@ -1255,8 +1293,9 @@
+ 
+ #ifdef HAS_LIBSSC
+ 				if (driver_is_ssc (driver)) {
++					/* One FastRPC device stands for several sensors */
+ 					start_ssc_availability_watch (data, driver, device);
+-					break;
++					continue;
+ 				}
+ #endif
+ 
