@@ -444,3 +444,4 @@ CONFIG_MODULE_ALLOW_BTF_MISMATCH=y
 # bumps the rtc-efi.0 wakeup counter: PowerDevil then takes a power key wake for
 # a timer and leaves the screen off (#17). The clock is kept by rtc-offset on rtc1.
 # CONFIG_RTC_SYSTOHC is not set
+# CONFIG_RTC_SYSTOHC_DEVICE is not set
