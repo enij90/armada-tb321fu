@@ -18,9 +18,9 @@ once. Tested: 10 plugs, all with audio (before: about one in two muted).
 ---
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -1422,6 +1422,19 @@
- 
- 	msm_dp_display = container_of(dp, struct msm_dp_display_private, msm_dp_display);
+@@ -1426,6 +1426,19 @@
+ 	if (!dp->power_on)
+ 		return;
  
 +	/*
 +	 * Let the audio stream stop while the main link still carries it. If
@@ -28,7 +28,7 @@ once. Tested: 10 plugs, all with audio (before: about one in two muted).
 +	 * into it and its next start times out. Lenovo's driver also turns
 +	 * audio off before the stream's pre-disable.
 +	 */
-+	if (dp->power_on && dp->audio_enabled) {
++	if (dp->audio_enabled) {
 +		msm_dp_display_handle_plugged_change(dp, false);
 +		if (!wait_for_completion_timeout(&msm_dp_display->audio_comp,
 +						 HZ * 5))

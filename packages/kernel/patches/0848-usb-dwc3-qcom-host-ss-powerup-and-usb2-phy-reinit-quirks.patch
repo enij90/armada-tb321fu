@@ -11,12 +11,14 @@ Apply the Lenovo downstream dwc3-msm host SS power-up sequence when the
 controller becomes a host, as in GUF296 TB321FU kernel.
 
 Based on GUF296 work.
+
+On resume the glue selects the UTMI clock again for
+qcom,select-utmi-as-pipe-clk. Skip that while the quirk keeps a host on
+the PIPE clock, or SuperSpeed would be lost after every suspend.
 ---
-diff --git a/drivers/usb/dwc3/dwc3-qcom.c b/drivers/usb/dwc3/dwc3-qcom.c
-index f43f73ac3..db8d51c06 100644
 --- a/drivers/usb/dwc3/dwc3-qcom.c
 +++ b/drivers/usb/dwc3/dwc3-qcom.c
-@@ -34,6 +34,7 @@
+@@ -37,6 +37,7 @@
  #define PIPE_UTMI_CLK_SEL			BIT(0)
  #define PIPE3_PHYSTATUS_SW			BIT(3)
  #define PIPE_UTMI_CLK_DIS			BIT(8)
@@ -24,7 +26,7 @@ index f43f73ac3..db8d51c06 100644
  
  #define PWR_EVNT_LPM_IN_L2_MASK			BIT(4)
  #define PWR_EVNT_LPM_OUT_L2_MASK		BIT(5)
-@@ -85,6 +86,8 @@ struct dwc3_qcom {
+@@ -96,6 +97,8 @@
  	struct icc_path		*icc_path_apps;
  
  	enum usb_role		current_role;
@@ -33,7 +35,7 @@ index f43f73ac3..db8d51c06 100644
  };
  
  #define to_dwc3_qcom(d) container_of((d), struct dwc3_qcom, dwc)
-@@ -436,6 +439,96 @@ static void dwc3_qcom_select_utmi_clk(struct dwc3_qcom *qcom)
+@@ -365,6 +368,96 @@
  			  PIPE_UTMI_CLK_DIS);
  }
  
@@ -127,10 +129,25 @@ index f43f73ac3..db8d51c06 100644
 +	}
 +}
 +
- static int dwc3_qcom_request_irq(struct dwc3_qcom *qcom, int irq,
- 				 const char *name)
+ static bool dwc3_qcom_utmi_clk_selected(struct dwc3_qcom *qcom)
  {
-@@ -562,8 +655,14 @@ static void dwc3_qcom_set_role_notifier(struct dwc3 *dwc, enum usb_role next_rol
+ 	return readl(qcom->qscratch_base + QSCRATCH_GENERAL_CFG) &
+@@ -456,8 +549,13 @@
+ 	 * domain is collapsed during system suspend: select the UTMI clock
+ 	 * for the PIPE domain again, or the core can't run without a PIPE
+ 	 * clock ("failed to enable ep0out").
++	 *
++	 * Not as a host with the SS power-up quirk: that one runs the link on
++	 * the PIPE clock, and the UTMI clock would take SuperSpeed down.
+ 	 */
+-	if (qcom->utmi_as_pipe_clk)
++	if (qcom->utmi_as_pipe_clk &&
++	    !(qcom->host_ss_powerup_quirk &&
++	      qcom->current_role == USB_ROLE_HOST))
+ 		dwc3_qcom_select_utmi_clk(qcom, true);
+ 
+ 	mutex_lock(&qcom->pipe_clk_lock);
+@@ -669,8 +767,14 @@
  {
  	struct dwc3_qcom *qcom = to_dwc3_qcom(dwc);
  
@@ -146,7 +163,7 @@ index f43f73ac3..db8d51c06 100644
  
  	if (pm_runtime_resume_and_get(qcom->dev)) {
  		dev_dbg(qcom->dev, "Failed to resume device\n");
-@@ -575,6 +674,13 @@ static void dwc3_qcom_set_role_notifier(struct dwc3 *dwc, enum usb_role next_rol
+@@ -682,6 +786,13 @@
  	else if (qcom->current_role != USB_ROLE_DEVICE)
  		dwc3_qcom_vbus_override_enable(qcom, true);
  
@@ -160,9 +177,9 @@ index f43f73ac3..db8d51c06 100644
  	pm_runtime_mark_last_busy(qcom->dev);
  	pm_runtime_put_sync(qcom->dev);
  
-@@ -683,6 +789,11 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -791,6 +902,11 @@
  	if (ignore_pipe_clk)
- 		dwc3_qcom_select_utmi_clk(qcom);
+ 		dwc3_qcom_select_utmi_clk(qcom, true);
  
 +	qcom->host_ss_powerup_quirk = device_property_read_bool(dev,
 +				"qcom,host-ss-powerup-quirk");
@@ -172,7 +189,7 @@ index f43f73ac3..db8d51c06 100644
  	qcom->mode = usb_get_dr_mode(dev);
  
  	if (qcom->mode == USB_DR_MODE_HOST) {
-@@ -711,6 +822,9 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
+@@ -823,6 +939,9 @@
  		goto clk_disable;
  	}
  
