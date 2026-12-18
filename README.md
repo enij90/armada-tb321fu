@@ -60,31 +60,34 @@ adaptive brightness, the three cameras and the Legion G9 controller.
 
 This update:
 
-- **Charging while off:** with a charger plugged into the switched-off tablet, it keeps
-  the screen off and charges instead of booting to Game Mode (details under Battery).
-- **Charging Mode** selector in Armada Control → Settings: Fast, Slow (about 10 W) or
-  Bypass (runs from USB power without charging). It replaces the bypass toggle and is kept
-  across restarts.
-- Steam's charge limit option no longer goes missing after the first boot following an install.
-- The boot slot in use is marked successful, instead of always slot A.
-- USB Ethernet docks and dongles (RTL8153/8156) get their firmware and work.
-- USB-C displays: video is re-armed after link maintenance (fix by Rayek, armada-os/armada#992).
-- Legion G9 on my patched firmware: the Legion button is no longer released 200 ms late.
-- `rpm-ostree status` works again (images are dated).
-- cdsprpcd stays off on this tablet: there is no cDSP runtime for it.
-- **Armada upstream updates up to December 10:**
-  - Mesa 26.3.1, Turnip fixes (P3R, DOOM, DIRT 5, UE5 Nanite GPU hangs) and fewer cache flushes;
-  - Armada Proton 11.0-20261203-4: game prerequisites (WebView2, GameInput) installed
-    automatically, Borderlands without the 2K launcher, hybrid ARM64X DLLs, Java games
-    (for example Slay the Spire) no longer hang or crash at start, Mafia: Definitive Edition
-    no longer freezes at start;
-  - Decky Loader matched to the Steam client's UI (3.x or 4.x);
-  - Auto HDR per game and per-game data maintenance in Armada Control, CPU settings applied on Save;
-  - armada-powerd drives Plasma's power profiles in Desktop Mode;
-  - UFS storage hang backports, iris VA-API encoder fixes, MangoHud GPU memory on unified memory;
-  - WirePlumber fix for muffled voices.
+- **Legion G7** controller recognised next to the G9: with the patched G7 firmware (130.50)
+  L4/R4 are back paddles in Steam, M opens Quick Access and Screenshot takes a Steam
+  screenshot (tested by OolaaPleur). If you installed the G7 profile by hand, remove its
+  files from `/etc/inputplumber`.
+- **Volume keys follow the screen rotation** in Desktop Mode: the top or right key always
+  raises the volume (by OolaaPleur, #18).
+- **P3 colour profile** for the panel in Desktop Mode, set once at the first login: sRGB
+  colours are no longer oversaturated and HDR/P3 content gets the full gamut.
+- A USB-C device with its own power delivery (phone, Legion G7) on the short-side port keeps
+  its data connection when a charger is plugged into the long side (#15).
+- Screen rotation no longer stays dead after boot when the sensor core starts late (#21).
+- Desktop Mode: the screen turns on at the first press of the power key after sleep (#17).
+- An interrupted suspend no longer hangs the tablet.
+- **Armada upstream updates up to December 18:**
+  - USB-C and DisplayPort: fixes for unplugging, resume and DisplayPort-only connections;
+  - gamescope: with a rotated game only the overlays are composited, HDR tone mapping no
+    longer turns the frame black at some peak brightness values, HDR video for apps that
+    support it (Plezy, now in Armada Store);
+  - Armada Proton 11.0-20261203-7: Gunfire Reborn, Mafia III and XCOM start or no longer
+    exit, 32-bit games no longer hang, faster loading in some games;
+  - Turnip flush fix, newer LSFG-VK and Vela from Armada Store, any Steam compatibility tool
+    installable from there;
+  - Machlator 0.4.58 (macOS games, with Baldur's Gate 3 and Hades II) and its Steam Cloud sync;
+  - Azahar RF in Armada Emulation, LDAC Bluetooth audio, desktop brightness independent
+    from Game Mode.
 
-Previous updates: December 1, charge limit kept across restarts, cameras in apps and on
+Previous updates: December 10, charging while switched off, Charging Mode (Fast, Slow,
+Bypass) and USB Ethernet docks; December 1, charge limit kept across restarts, cameras in apps and on
 units with the WL2868C chip, camera colours from the Android tuning, GPU up to 903 MHz;
 November 26, Flip Screen in Armada Control, the broken column on scaled
 USB-C displays fixed, hardware video decoding through VA-API and WireGuard VPN support;
