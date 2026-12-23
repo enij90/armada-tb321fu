@@ -221,6 +221,7 @@ export interface ExperimentalConfig {
   bottomScreenBrightnessSupported: boolean;
   bottomScreenActive: boolean;
   bottomScreenBrightness: number;
+  bottomScreenBrightnessSync: boolean;
   swipeGesturesEnabled: boolean;
   screenFlip?: { supported: boolean; flipped: boolean };
   chargingSpeed?: { supported: boolean; speed: ChargingSpeed };

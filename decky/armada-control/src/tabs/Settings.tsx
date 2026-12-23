@@ -8,6 +8,7 @@ import {
   getConfig,
   restartGameMode,
   setBottomScreenBrightness as applyBottomScreenBrightness,
+  setBottomScreenBrightnessSync as applyBottomScreenBrightnessSync,
   setBottomScreenEnabled as applyBottomScreenEnabled,
   setChargingSpeed as applyChargingSpeed,
   setDesktopMode as applyDesktopMode,
@@ -31,6 +32,7 @@ const CHARGING_SPEEDS: readonly ChargingSpeed[] = ["bypass", "slow", "fast"];
 
 const saveMtpEnabled = createConfigMutation("mtpEnabled", applyMtpEnabled, { read: getConfig });
 const saveBottomScreenEnabled = createConfigMutation("bottomScreenEnabled", applyBottomScreenEnabled, { read: getConfig });
+const saveBottomScreenBrightnessSync = createConfigMutation("bottomScreenBrightnessSync", applyBottomScreenBrightnessSync, { read: getConfig });
 const saveDesktopMode = createConfigMutation("desktopMode", applyDesktopMode, { read: getConfig });
 const saveSshEnabled = createConfigMutation("sshEnabled", applySshEnabled, { read: getConfig });
 const saveSwipeGesturesEnabled = createConfigMutation("swipeGesturesEnabled", applySwipeGesturesEnabled, { read: getConfig, optimistic: false });
@@ -141,6 +143,9 @@ export function Settings({ config, setConfig, state, ssh }: {
   const setBottomScreenEnabled = (enabled: boolean) => saveBottomScreenEnabled(config, setConfig, enabled, (error) => {
     toaster.toast({ title: t("settings.bottomScreenError"), body: String(error) });
   });
+  const setBottomScreenBrightnessSync = (enabled: boolean) => saveBottomScreenBrightnessSync(config, setConfig, enabled, (error) => {
+    toaster.toast({ title: t("settings.syncBrightnessError"), body: String(error) });
+  });
   const setDesktopMode = (value: string) => saveDesktopMode(config, setConfig, value, (error) => {
     toaster.toast({ title: t("settings.desktopModeError"), body: String(error) });
   });
@@ -211,6 +216,15 @@ export function Settings({ config, setConfig, state, ssh }: {
             onChange={setBottomScreenEnabled}
           />
           {config.bottomScreenBrightnessSupported && config.bottomScreenActive ? (
+            <ToggleRow
+              bottomSeparator={config.bottomScreenBrightnessSync ? "none" : "standard"}
+              label={t("settings.syncBrightness")}
+              description={t("settings.syncBrightnessDescription")}
+              value={!!config.bottomScreenBrightnessSync}
+              onChange={setBottomScreenBrightnessSync}
+            />
+          ) : null}
+          {config.bottomScreenBrightnessSupported && config.bottomScreenActive && !config.bottomScreenBrightnessSync ? (
             <SliderEdit
               label={t("settings.bottomScreenBrightness")}
               value={config.bottomScreenBrightness ?? 0}

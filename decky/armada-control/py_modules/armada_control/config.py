@@ -107,6 +107,7 @@ def build_experimental_config(env=None):
         "bottomScreenBrightnessSupported": secondary["supported"],
         "bottomScreenActive": secondary["active"],
         "bottomScreenBrightness": secondary["brightness"],
+        "bottomScreenBrightnessSync": secondary["sync"],
         "swipeGesturesEnabled": swipe_gestures_enabled(),
         "screenFlip": screen_flip_state(),
         "chargingSpeed": charging_speed_state(),
