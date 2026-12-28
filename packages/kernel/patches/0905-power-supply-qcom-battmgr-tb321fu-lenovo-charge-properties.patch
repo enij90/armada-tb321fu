@@ -8,9 +8,11 @@ OS. Expose it and its neighbours (opcodes 0x60/0x61, ids 28-31 in
 Lenovo qti_battery_charger.c) as lenovo_* attributes of the battery
 supply so userspace can clear a limit left by Android.
 ---
+diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
+index 4d4bddf..0779cfd 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
-@@ -48,6 +48,13 @@
+@@ -48,6 +48,13 @@ enum qcom_battmgr_variant {
  
  #define BATTMGR_BAT_PROPERTY_GET	0x30
  #define BATTMGR_BAT_PROPERTY_SET	0x31
@@ -24,7 +26,7 @@ supply so userspace can clear a limit left by Android.
  #define BATT_STATUS			0
  #define BATT_HEALTH			1
  #define BATT_PRESENT			2
-@@ -326,6 +333,7 @@
+@@ -326,6 +333,7 @@ struct qcom_battmgr {
  
  	/* Firmware that reports the battery current negative while charging */
  	bool invert_current;
@@ -32,7 +34,7 @@ supply so userspace can clear a limit left by Android.
  
  	int error;
  	struct completion ack;
-@@ -1619,6 +1627,19 @@
+@@ -1646,6 +1654,19 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  			battmgr->error = 0;
  		}
  		break;
@@ -52,7 +54,7 @@ supply so userspace can clear a limit left by Android.
  	case BATTMGR_REQUEST_NOTIFICATION:
  	case BATTMGR_CHG_CTRL_LIMIT_EN:
  		battmgr->error = 0;
-@@ -1632,6 +1653,83 @@
+@@ -1659,6 +1680,83 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  	complete(&battmgr->ack);
  }
  
@@ -136,7 +138,7 @@ supply so userspace can clear a limit left by Android.
  static void qcom_battmgr_callback(const void *data, size_t len, void *priv)
  {
  	const struct pmic_glink_hdr *hdr = data;
-@@ -1772,6 +1870,8 @@
+@@ -1799,6 +1897,8 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  		else
  			psy_desc = &sm8350_bat_psy_desc;
  

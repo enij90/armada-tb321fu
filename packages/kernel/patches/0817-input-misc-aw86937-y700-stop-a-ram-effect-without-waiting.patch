@@ -11,9 +11,11 @@ Start the motor and end it from a delayed stop_work instead. A new effect
 or a stop cancels the pending stop and takes over at once; close() and
 remove() cancel it too.
 
---- a/drivers/input/misc/aw86937-y700.c	2026-10-07 23:22:46.978042919 +0200
-+++ b/drivers/input/misc/aw86937-y700.c	2026-10-07 23:22:46.980871443 +0200
-@@ -100,6 +100,7 @@
+diff --git a/drivers/input/misc/aw86937-y700.c b/drivers/input/misc/aw86937-y700.c
+index 8cbecb4..aded907 100644
+--- a/drivers/input/misc/aw86937-y700.c
++++ b/drivers/input/misc/aw86937-y700.c
+@@ -100,6 +100,7 @@ struct aw86937_y700 {
  	struct mutex io_lock;
  	spinlock_t pending_lock;
  	struct work_struct play_work;
@@ -21,7 +23,7 @@ remove() cancel it too.
  	u16 chip_id;
  	unsigned int pending_duration_ms;
  	unsigned int pending_gain;
-@@ -547,13 +548,29 @@
+@@ -547,13 +548,29 @@ static int aw86937_y700_play_locked(struct aw86937_y700 *haptics,
  	if (err)
  		return err;
  
@@ -55,7 +57,7 @@ remove() cancel it too.
  }
  
  static int aw86937_y700_play_rtp_click_locked(struct aw86937_y700 *haptics,
-@@ -644,6 +661,8 @@
+@@ -644,6 +661,8 @@ static void aw86937_y700_play_work(struct work_struct *work)
  		gain = haptics->pending_gain;
  		spin_unlock_irqrestore(&haptics->pending_lock, flags);
  
@@ -64,7 +66,7 @@ remove() cancel it too.
  		mutex_lock(&haptics->io_lock);
  		if (gain) {
  			if (duration_ms && duration_ms <= AW86937_CLICK_RTP_MAX_DURATION_MS) {
-@@ -760,6 +779,7 @@
+@@ -760,6 +779,7 @@ static void aw86937_y700_close(struct input_dev *input)
  	struct aw86937_y700 *haptics = input_get_drvdata(input);
  
  	cancel_work_sync(&haptics->play_work);
@@ -72,7 +74,7 @@ remove() cancel it too.
  
  	mutex_lock(&haptics->io_lock);
  	aw86937_y700_stop_locked(haptics);
-@@ -795,6 +815,7 @@
+@@ -795,6 +815,7 @@ static int aw86937_y700_probe(struct i2c_client *client)
  	mutex_init(&haptics->io_lock);
  	spin_lock_init(&haptics->pending_lock);
  	INIT_WORK(&haptics->play_work, aw86937_y700_play_work);
@@ -80,7 +82,7 @@ remove() cancel it too.
  
  	haptics->regmap = devm_regmap_init_i2c(client,
  					       &aw86937_y700_regmap_config);
-@@ -878,6 +899,7 @@
+@@ -878,6 +899,7 @@ static void aw86937_y700_remove(struct i2c_client *client)
  	mutex_unlock(&aw86937_y700_devices_lock);
  
  	cancel_work_sync(&haptics->play_work);

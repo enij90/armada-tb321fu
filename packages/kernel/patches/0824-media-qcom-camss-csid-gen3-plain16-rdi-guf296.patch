@@ -7,7 +7,7 @@ GC13A0 driver can request. Ported to 7.2, where __csid_configure_rdi_stream()
 gained a port argument; MIPI-packed formats are unchanged.
 
 diff --git a/drivers/media/platform/qcom/camss/camss-csid-gen3.c b/drivers/media/platform/qcom/camss/camss-csid-gen3.c
-index 0fdbf75fb..25db4df68 100644
+index 0fdbf75..25db4df 100644
 --- a/drivers/media/platform/qcom/camss/camss-csid-gen3.c
 +++ b/drivers/media/platform/qcom/camss/camss-csid-gen3.c
 @@ -97,6 +97,7 @@
@@ -65,7 +65,7 @@ index 0fdbf75fb..25db4df68 100644
  	val |= RDI_CFG1_DROP_H_EN;
  	val |= RDI_CFG1_DROP_V_EN;
 diff --git a/drivers/media/platform/qcom/camss/camss-csid.c b/drivers/media/platform/qcom/camss/camss-csid.c
-index 48459b46a..0042497c0 100644
+index 51f2090..da42715 100644
 --- a/drivers/media/platform/qcom/camss/camss-csid.c
 +++ b/drivers/media/platform/qcom/camss/camss-csid.c
 @@ -389,6 +389,13 @@ static const struct csid_format_info formats_gen2[] = {

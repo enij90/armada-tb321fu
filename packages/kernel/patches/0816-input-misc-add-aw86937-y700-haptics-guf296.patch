@@ -8,9 +8,11 @@ after the DT "label", and loads haptic_ram.bin / haptic_click.bin. Tested on the
 TB321FU on 2026-10-05 (both chips probe, chip_id 0x9370, rumble felt).
 
 diff -ruN a/drivers/input/misc/Kconfig b/drivers/input/misc/Kconfig
---- a/drivers/input/misc/Kconfig	2026-10-06 10:08:08.507538769 +0200
-+++ b/drivers/input/misc/Kconfig	2026-10-06 10:08:18.577935160 +0200
-@@ -137,6 +137,19 @@
+diff --git a/drivers/input/misc/Kconfig b/drivers/input/misc/Kconfig
+index ab07346..9657474 100644
+--- a/drivers/input/misc/Kconfig
++++ b/drivers/input/misc/Kconfig
+@@ -137,6 +137,19 @@ config INPUT_AW86927
  	  To compile this driver as a module, choose M here: the
  	  module will be called aw86927.
  
@@ -30,10 +32,11 @@ diff -ruN a/drivers/input/misc/Kconfig b/drivers/input/misc/Kconfig
  config INPUT_BBNSM_PWRKEY
  	tristate "NXP BBNSM Power Key Driver"
  	depends on ARCH_MXC || COMPILE_TEST
-diff -ruN a/drivers/input/misc/Makefile b/drivers/input/misc/Makefile
---- a/drivers/input/misc/Makefile	2026-10-06 10:08:08.508375348 +0200
-+++ b/drivers/input/misc/Makefile	2026-10-06 10:08:18.578552390 +0200
-@@ -23,6 +23,7 @@
+diff --git a/drivers/input/misc/Makefile b/drivers/input/misc/Makefile
+index 471ecac..5d9ba0f 100644
+--- a/drivers/input/misc/Makefile
++++ b/drivers/input/misc/Makefile
+@@ -24,6 +24,7 @@ obj-$(CONFIG_INPUT_ATI_REMOTE2)		+= ati_remote2.o
  obj-$(CONFIG_INPUT_ATLAS_BTNS)		+= atlas_btns.o
  obj-$(CONFIG_INPUT_ATMEL_CAPTOUCH)	+= atmel_captouch.o
  obj-$(CONFIG_INPUT_AW86927)		+= aw86927.o
@@ -41,9 +44,11 @@ diff -ruN a/drivers/input/misc/Makefile b/drivers/input/misc/Makefile
  obj-$(CONFIG_INPUT_BBNSM_PWRKEY)	+= nxp-bbnsm-pwrkey.o
  obj-$(CONFIG_INPUT_BMA150)		+= bma150.o
  obj-$(CONFIG_INPUT_CM109)		+= cm109.o
-diff -ruN a/drivers/input/misc/aw86937-y700.c b/drivers/input/misc/aw86937-y700.c
---- a/drivers/input/misc/aw86937-y700.c	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/input/misc/aw86937-y700.c	2026-10-06 10:08:18.568464774 +0200
+diff --git a/drivers/input/misc/aw86937-y700.c b/drivers/input/misc/aw86937-y700.c
+new file mode 100644
+index 0000000..8cbecb4
+--- /dev/null
++++ b/drivers/input/misc/aw86937-y700.c
 @@ -0,0 +1,920 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*

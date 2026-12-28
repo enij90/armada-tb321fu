@@ -13,9 +13,11 @@ the screen flashing in wrong colours. On the CSOT panel a 40 Hz floor made the d
 glitch and become unresponsive (issue #5); it gets a 60 Hz floor, its
 lowest stock mode, until it can be characterized on hardware.
 
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36523.c b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
+index db5269c..f9943f2 100644
 --- a/drivers/gpu/drm/panel/panel-novatek-nt36523.c
 +++ b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
-@@ -82,6 +82,7 @@
+@@ -83,6 +83,7 @@ struct panel_desc {
  	bool has_dcs_backlight;
  	bool has_dsc;
  	bool display_on_after_dsc;
@@ -23,7 +25,7 @@ lowest stock mode, until it can be characterized on hardware.
  };
  
  static inline struct panel_info *to_panel_info(struct drm_panel *panel)
-@@ -1396,6 +1397,7 @@
+@@ -1397,6 +1398,7 @@ static const struct panel_desc kirby_csot_desc = {
  	.is_dual_dsi = true,
  	.has_dsc = true,
  	.display_on_after_dsc = true,
@@ -31,7 +33,7 @@ lowest stock mode, until it can be characterized on hardware.
  };
  
  static int kirby_boe_init_sequence(struct panel_info *pinfo)
-@@ -1502,6 +1504,7 @@
+@@ -1502,6 +1504,7 @@ static const struct panel_desc kirby_boe_desc = {
  	.is_dual_dsi = true,
  	.has_dsc = true,
  	.display_on_after_dsc = true,	/* reuses kirby_csot_display_on_sequence (identical) */
@@ -39,7 +41,7 @@ lowest stock mode, until it can be characterized on hardware.
  };
  
  static const struct panel_desc j606f_boe_desc = {
-@@ -1727,6 +1730,20 @@
+@@ -1727,6 +1730,20 @@ static int nt36523_get_modes(struct drm_panel *panel,
  	connector->display_info.width_mm = pinfo->desc->width_mm;
  	connector->display_info.height_mm = pinfo->desc->height_mm;
  	connector->display_info.bpc = pinfo->desc->bpc;

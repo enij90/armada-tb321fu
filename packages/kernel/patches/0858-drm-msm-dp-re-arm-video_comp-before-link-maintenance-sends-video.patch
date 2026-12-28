@@ -18,12 +18,12 @@ link that sends video.
  1 file changed, 1 insertion(+)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-index 9024abdc2..b3ddbd310 100644
+index 7f02bb3..780341d 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-@@ -2008,6 +2008,7 @@ static int msm_dp_ctrl_link_maintenance(struct msm_dp_ctrl_private *ctrl)
+@@ -2136,6 +2136,7 @@ static int msm_dp_ctrl_link_maintenance(struct msm_dp_ctrl_private *ctrl,
  
- 	msm_dp_ctrl_clear_training_pattern(ctrl, DP_PHY_DPRX);
+ 	msm_dp_ctrl_clear_training_pattern(ctrl, panel, DP_PHY_DPRX);
  
 +	reinit_completion(&ctrl->video_comp);
  	msm_dp_write_link(ctrl, REG_DP_STATE_CTRL, DP_STATE_CTRL_SEND_VIDEO);

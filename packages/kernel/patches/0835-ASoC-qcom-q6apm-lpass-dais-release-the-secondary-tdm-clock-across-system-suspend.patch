@@ -8,9 +8,11 @@ open at suspend keeps LPASS powered and CX never collapses (measured: a
 paplay of silence held across a 2 minute s2idle, cxsd count unchanged).
 Drop the clock with the graphs; prepare re-enables it on resume.
 ---
---- a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c	2026-10-15 08:55:06.952571166 +0200
-+++ b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c	2026-10-15 08:55:06.952650285 +0200
-@@ -644,6 +644,21 @@
+diff --git a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
+index 75e722b..24ba32f 100644
+--- a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
++++ b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
+@@ -822,6 +822,21 @@ static int q6apm_lpass_dai_suspend(struct snd_soc_component *component)
  		dai_data->is_restored[i] = false;
  	}
  

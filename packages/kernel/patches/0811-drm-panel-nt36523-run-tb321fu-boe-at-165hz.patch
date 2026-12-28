@@ -7,9 +7,11 @@ expose 165/144/120/90/60 Hz at the 165 Hz link clock, lowering the rate
 with a longer VFP. The MDP core only has to feed 800 px per layer mixer
 (~395 MHz with the 5 % inefficiency factor), within the 514 MHz limit.
 
---- a/drivers/gpu/drm/panel/panel-novatek-nt36523.c	2026-09-30 12:17:17.465721173 +0200
-+++ b/drivers/gpu/drm/panel/panel-novatek-nt36523.c	2026-09-30 12:17:17.466923357 +0200
-@@ -1464,12 +1464,12 @@
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36523.c b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
+index 7ef2a67..db5269c 100644
+--- a/drivers/gpu/drm/panel/panel-novatek-nt36523.c
++++ b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
+@@ -1443,12 +1443,12 @@ static int kirby_boe_init_sequence(struct panel_info *pinfo)
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x91, 0x89, 0x28, 0x00, 0x14, 0xc2, 0x00, 0x02, 0x91, 0x02, 0x47, 0x00, 0x0b, 0x05, 0x0e, 0x03, 0x68);
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x92, 0x10, 0xe0);
  	/*
@@ -24,7 +26,7 @@ with a longer VFP. The MDP core only has to feed 800 px per layer mixer
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0xbb, 0x13);
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x11);
  	msleep(105);
-@@ -1477,11 +1477,14 @@
+@@ -1456,11 +1456,14 @@ static int kirby_boe_init_sequence(struct panel_info *pinfo)
  	return 0;
  }
  
@@ -42,7 +44,7 @@ with a longer VFP. The MDP core only has to feed 800 px per layer mixer
  		.hdisplay = 1600,				\
  		.hsync_start = 1600 + 566,			\
  		.hsync_end = 1600 + 566 + 40,			\
-@@ -1493,10 +1496,11 @@
+@@ -1472,10 +1475,11 @@ static int kirby_boe_init_sequence(struct panel_info *pinfo)
  	}
  
  static const struct drm_display_mode kirby_boe_modes[] = {

@@ -10,9 +10,11 @@ on lenovo,tb321fu and named "als", one of the three names Steam accepts
 (with ltrf216a and opt3001, the Steam Deck sensors).
 
 diff -uNr a/drivers/iio/light/Kconfig b/drivers/iio/light/Kconfig
---- a/drivers/iio/light/Kconfig	2026-10-11 13:49:38.727566996 +0200
-+++ b/drivers/iio/light/Kconfig	2026-10-11 13:49:38.745980056 +0200
-@@ -597,6 +597,18 @@
+diff --git a/drivers/iio/light/Kconfig b/drivers/iio/light/Kconfig
+index 462fff1..5c2aca0 100644
+--- a/drivers/iio/light/Kconfig
++++ b/drivers/iio/light/Kconfig
+@@ -597,6 +597,18 @@ config ST_UVIS25_SPI
  	depends on ST_UVIS25
  	select REGMAP_SPI
  
@@ -31,10 +33,11 @@ diff -uNr a/drivers/iio/light/Kconfig b/drivers/iio/light/Kconfig
  config TCS3414
  	tristate "TAOS TCS3414 digital color sensor"
  	depends on I2C
-diff -uNr a/drivers/iio/light/Makefile b/drivers/iio/light/Makefile
---- a/drivers/iio/light/Makefile	2026-10-11 13:49:38.727699614 +0200
-+++ b/drivers/iio/light/Makefile	2026-10-11 13:49:38.746106464 +0200
-@@ -55,6 +55,7 @@
+diff --git a/drivers/iio/light/Makefile b/drivers/iio/light/Makefile
+index 6672ed0..6ddc812 100644
+--- a/drivers/iio/light/Makefile
++++ b/drivers/iio/light/Makefile
+@@ -55,6 +55,7 @@ obj-$(CONFIG_STK3310)          += stk3310.o
  obj-$(CONFIG_ST_UVIS25)		+= st_uvis25_core.o
  obj-$(CONFIG_ST_UVIS25_I2C)	+= st_uvis25_i2c.o
  obj-$(CONFIG_ST_UVIS25_SPI)	+= st_uvis25_spi.o
@@ -42,9 +45,11 @@ diff -uNr a/drivers/iio/light/Makefile b/drivers/iio/light/Makefile
  obj-$(CONFIG_TCS3414)		+= tcs3414.o
  obj-$(CONFIG_TCS3472)		+= tcs3472.o
  obj-$(CONFIG_SENSORS_TSL2563)	+= tsl2563.o
-diff -uNr a/drivers/iio/light/tb321fu-als.c b/drivers/iio/light/tb321fu-als.c
---- a/drivers/iio/light/tb321fu-als.c	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/iio/light/tb321fu-als.c	2026-10-11 13:49:38.729721256 +0200
+diff --git a/drivers/iio/light/tb321fu-als.c b/drivers/iio/light/tb321fu-als.c
+new file mode 100644
+index 0000000..4fb87cf
+--- /dev/null
++++ b/drivers/iio/light/tb321fu-als.c
 @@ -0,0 +1,138 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*

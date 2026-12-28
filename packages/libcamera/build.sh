@@ -8,7 +8,7 @@ REST="${SRPM#libcamera-}"
 LC_VER="${REST%%-*}"
 LC_REL="${REST#*-}"
 LC_REL="${LC_REL%.fc*}"
-DIST=".fc44.armada" # sorts above stock .fc44 so dnf upgrades to the armada build
+DIST=".${SRPM##*.}.armada" # sorts above the stock build so dnf upgrades to the armada one
 
 rm -rf out
 mkdir -p out
@@ -27,7 +27,7 @@ koji download-build --arch=src "${SRPM}"
 rpm -i "${SRPM}.src.rpm"
 SPEC="$HOME/rpmbuild/SPECS/libcamera.spec"
 
-# Force the stock numeric release so .fc44.armada sorts just above the base
+# Force the stock numeric release so the .armada dist sorts just above the base
 # build, whatever release macro the spec uses.
 sed -i "s/^Release:.*/Release:        ${LC_REL}%{?dist}/" "$SPEC"
 sed -i "/^%autochangelog/d" "$SPEC"

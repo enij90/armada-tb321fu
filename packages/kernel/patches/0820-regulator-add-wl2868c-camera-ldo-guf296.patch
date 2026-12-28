@@ -8,10 +8,10 @@ lifecycle"), the latest version of the file. Tested on the TB321FU on
 2026-10-10: the cam_ldo* rails register and follow the sensors' runtime PM.
 
 diff --git a/drivers/regulator/Kconfig b/drivers/regulator/Kconfig
-index dd9077455..392e900f8 100644
+index 6c65755..d6a05f8 100644
 --- a/drivers/regulator/Kconfig
 +++ b/drivers/regulator/Kconfig
-@@ -1851,6 +1851,14 @@ config REGULATOR_VQMMC_IPQ4019
+@@ -1878,6 +1878,14 @@ config REGULATOR_VQMMC_IPQ4019
  	  This driver provides support for the VQMMC LDO I/0
  	  voltage regulator of the IPQ4019 SD/EMMC controller.
  
@@ -27,10 +27,10 @@ index dd9077455..392e900f8 100644
  	tristate "Wolfson Microelectronics WM831x PMIC regulators"
  	depends on MFD_WM831X
 diff --git a/drivers/regulator/Makefile b/drivers/regulator/Makefile
-index 5823d0794..5cb11f123 100644
+index 6259276..4280e10 100644
 --- a/drivers/regulator/Makefile
 +++ b/drivers/regulator/Makefile
-@@ -212,6 +212,7 @@ obj-$(CONFIG_REGULATOR_RZG2L_VBCTRL) += renesas-usb-vbus-regulator.o
+@@ -215,6 +215,7 @@ obj-$(CONFIG_REGULATOR_RZG2L_VBCTRL) += renesas-usb-vbus-regulator.o
  obj-$(CONFIG_REGULATOR_VCTRL) += vctrl-regulator.o
  obj-$(CONFIG_REGULATOR_VEXPRESS) += vexpress-regulator.o
  obj-$(CONFIG_REGULATOR_VQMMC_IPQ4019) += vqmmc-ipq4019-regulator.o
@@ -40,7 +40,7 @@ index 5823d0794..5cb11f123 100644
  obj-$(CONFIG_REGULATOR_WM831X) += wm831x-ldo.o
 diff --git a/drivers/regulator/wl2868c-regulator.c b/drivers/regulator/wl2868c-regulator.c
 new file mode 100755
-index 000000000..7328d9a5d
+index 0000000..7328d9a
 --- /dev/null
 +++ b/drivers/regulator/wl2868c-regulator.c
 @@ -0,0 +1,439 @@

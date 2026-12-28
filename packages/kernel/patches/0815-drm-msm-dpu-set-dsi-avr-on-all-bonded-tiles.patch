@@ -9,9 +9,11 @@ was active.
 Loop over every tile so both DSI controllers carry AVR_SUPPORT while the
 DPU INTFs run in AVR mode.
 
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+index 5908696..e88d032 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-@@ -312,10 +312,12 @@
+@@ -312,10 +312,12 @@ void dpu_encoder_set_dsi_avr(struct drm_encoder *drm_enc, bool enable)
  {
  	struct dpu_encoder_virt *dpu_enc = to_dpu_encoder_virt(drm_enc);
  	struct msm_drm_private *priv = drm_enc->dev->dev_private;

@@ -8,7 +8,7 @@ the TB321FU on 2026-10-10: both sensors probe and stream through CAMSS and
 the libcamera simple pipeline.
 
 diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
-index 1994212ca..85d7d1538 100644
+index db86ab6..c5ad9e1 100644
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
 @@ -110,6 +110,16 @@ config VIDEO_GC13A0
@@ -29,7 +29,7 @@ index 1994212ca..85d7d1538 100644
  	select V4L2_CCI_I2C
  	tristate "GalaxyCore GC2145 sensor support"
 diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
-index 5fa56355d..c77e30e24 100644
+index a68ac41..8c2220a 100644
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
 @@ -42,6 +42,7 @@ obj-$(CONFIG_VIDEO_GC0310) += gc0310.o
@@ -42,7 +42,7 @@ index 5fa56355d..c77e30e24 100644
  obj-$(CONFIG_VIDEO_HI846) += hi846.o
 diff --git a/drivers/media/i2c/sc202cs-y700-regs.h b/drivers/media/i2c/sc202cs-y700-regs.h
 new file mode 100644
-index 000000000..e7e16b93b
+index 0000000..3f4685a
 --- /dev/null
 +++ b/drivers/media/i2c/sc202cs-y700-regs.h
 @@ -0,0 +1,126 @@
@@ -174,7 +174,7 @@ index 000000000..e7e16b93b
 +#endif /* SC202CS_Y700_REGS_H */
 diff --git a/drivers/media/i2c/sc820cs-y700-regs.h b/drivers/media/i2c/sc820cs-y700-regs.h
 new file mode 100644
-index 000000000..eca927183
+index 0000000..4760f5c
 --- /dev/null
 +++ b/drivers/media/i2c/sc820cs-y700-regs.h
 @@ -0,0 +1,448 @@
@@ -628,7 +628,7 @@ index 000000000..eca927183
 +#endif /* SC820CS_Y700_REGS_H */
 diff --git a/drivers/media/i2c/y700-smartsens.c b/drivers/media/i2c/y700-smartsens.c
 new file mode 100755
-index 000000000..49d4d45cf
+index 0000000..49d4d45
 --- /dev/null
 +++ b/drivers/media/i2c/y700-smartsens.c
 @@ -0,0 +1,1067 @@

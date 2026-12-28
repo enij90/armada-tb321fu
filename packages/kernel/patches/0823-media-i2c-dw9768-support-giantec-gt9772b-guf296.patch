@@ -6,7 +6,7 @@ main camera (CCI0 0x0c, "giantec,gt9772b"), from his linux tree at
 51715124a767.
 
 diff --git a/drivers/media/i2c/dw9768.c b/drivers/media/i2c/dw9768.c
-index d037d3009..5c06a000e 100644
+index f31e0e8..71b9bda 100644
 --- a/drivers/media/i2c/dw9768.c
 +++ b/drivers/media/i2c/dw9768.c
 @@ -4,6 +4,7 @@

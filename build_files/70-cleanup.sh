@@ -74,6 +74,7 @@ for package in \
     mangohud \
     mesa-vulkan-drivers \
     NetworkManager \
+    plasma-keyboard \
     powerdevil \
     protontricks \
     steamos-manager \

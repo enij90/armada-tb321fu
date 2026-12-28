@@ -8,9 +8,11 @@ lowering the rate by extending VFP as Android's
 dfps_immediate_porch_mode_vfp does. 144 Hz needs ~499 MHz of MDP core
 clock, within the 514 MHz SM8650 limit (165 Hz would need 571 MHz).
 
---- a/drivers/gpu/drm/panel/panel-novatek-nt36523.c	2026-09-30 07:36:37.942641151 +0200
-+++ b/drivers/gpu/drm/panel/panel-novatek-nt36523.c	2026-09-30 07:36:37.943992359 +0200
-@@ -1463,8 +1463,13 @@
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36523.c b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
+index fc19b10..7ef2a67 100644
+--- a/drivers/gpu/drm/panel/panel-novatek-nt36523.c
++++ b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
+@@ -1442,8 +1442,13 @@ static int kirby_boe_init_sequence(struct panel_info *pinfo)
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x90, 0x03);
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x91, 0x89, 0x28, 0x00, 0x14, 0xc2, 0x00, 0x02, 0x91, 0x02, 0x47, 0x00, 0x0b, 0x05, 0x0e, 0x03, 0x68);
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x92, 0x10, 0xe0);
@@ -26,7 +28,7 @@ clock, within the 514 MHz SM8650 limit (165 Hz would need 571 MHz).
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0xbb, 0x13);
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x11);
  	msleep(105);
-@@ -1472,31 +1477,26 @@
+@@ -1451,31 +1456,26 @@ static int kirby_boe_init_sequence(struct panel_info *pinfo)
  	return 0;
  }
  

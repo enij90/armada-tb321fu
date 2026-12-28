@@ -15,8 +15,10 @@ optional lenovo,brightness-floor = <level code> property maps that level
 to that code: lower levels scale down to it, higher ones stay linear up to
 the maximum.
 ---
---- a/drivers/video/backlight/ktz8866.c	2026-10-12 12:33:39.169542175 +0200
-+++ b/drivers/video/backlight/ktz8866.c	2026-10-12 18:18:57.174796875 +0200
+diff --git a/drivers/video/backlight/ktz8866.c b/drivers/video/backlight/ktz8866.c
+index 20b8483..6b97b9d 100644
+--- a/drivers/video/backlight/ktz8866.c
++++ b/drivers/video/backlight/ktz8866.c
 @@ -40,6 +40,8 @@
  
  /* definition */
@@ -26,7 +28,7 @@ the maximum.
  #define LCD_BIAS_EN 0x9F
  #define PWM_HYST 0x5
  
-@@ -48,6 +50,9 @@
+@@ -48,6 +50,9 @@ struct ktz8866 {
  	struct regmap *regmap;
  	bool led_on;
  	struct gpio_desc *enable_gpio;
@@ -36,7 +38,7 @@ the maximum.
  };
  
  static const struct regmap_config ktz8866_regmap_config = {
-@@ -68,6 +73,24 @@
+@@ -68,6 +73,24 @@ static int ktz8866_update_bits(struct ktz8866 *ktz, unsigned int reg,
  	return regmap_update_bits(ktz->regmap, reg, mask, val);
  }
  
@@ -61,7 +63,7 @@ the maximum.
  static int ktz8866_backlight_update_status(struct backlight_device *backlight_dev)
  {
  	struct ktz8866 *ktz = bl_get_data(backlight_dev);
-@@ -81,6 +104,8 @@
+@@ -81,6 +104,8 @@ static int ktz8866_backlight_update_status(struct backlight_device *backlight_de
  		ktz->led_on = false;
  	}
  
@@ -70,7 +72,7 @@ the maximum.
  	/* Set brightness */
  	ktz8866_write(ktz, BL_BRT_LSB, brightness & 0x7);
  	ktz8866_write(ktz, BL_BRT_MSB, (brightness >> 3) & 0xFF);
-@@ -97,6 +122,13 @@
+@@ -97,6 +122,13 @@ static void ktz8866_init(struct ktz8866 *ktz)
  {
  	unsigned int val = 0;
  
@@ -84,7 +86,7 @@ the maximum.
  	if (!of_property_read_u32(ktz->client->dev.of_node, "current-num-sinks", &val))
  		ktz8866_write(ktz, BL_EN, BIT(val) - 1);
  	else
-@@ -151,6 +183,17 @@
+@@ -151,6 +183,17 @@ static int ktz8866_probe(struct i2c_client *client)
  	if (IS_ERR(ktz->enable_gpio))
  		return PTR_ERR(ktz->enable_gpio);
  

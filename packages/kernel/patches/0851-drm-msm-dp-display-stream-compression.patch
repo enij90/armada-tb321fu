@@ -20,9 +20,11 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
 "add display port DSC feature" series (dri-devel, January 2023).
 
 ---
---- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c	2026-11-13 08:40:11.657364195 +0100
-+++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c	2026-11-13 08:53:39.413232500 +0100
-@@ -711,6 +711,10 @@ struct drm_dsc_config *dpu_encoder_get_d
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+index e88d032..05da1ed 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+@@ -711,6 +711,10 @@ struct drm_dsc_config *dpu_encoder_get_dsc_config(struct drm_encoder *drm_enc)
  	if (dpu_enc->disp_info.intf_type == INTF_DSI)
  		return msm_dsi_get_dsc_config(priv->kms->dsi[index]);
  
@@ -33,7 +35,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  	return NULL;
  }
  
-@@ -727,6 +731,7 @@ void dpu_encoder_update_topology(struct
+@@ -727,6 +731,7 @@ void dpu_encoder_update_topology(struct drm_encoder *drm_enc,
  	struct drm_connector_state *conn_state;
  	struct drm_framebuffer *fb;
  	struct drm_dsc_config *dsc;
@@ -41,7 +43,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  
  	int i;
  
-@@ -734,10 +739,20 @@ void dpu_encoder_update_topology(struct
+@@ -734,10 +739,20 @@ void dpu_encoder_update_topology(struct drm_encoder *drm_enc,
  		if (dpu_enc->phys_encs[i])
  			topology->num_intf++;
  
@@ -64,7 +66,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  		/*
  		 * Use 2 DSC encoders, 2 layer mixers and 1 or 2 interfaces
  		 * when Display Stream Compression (DSC) is enabled,
-@@ -1737,6 +1752,18 @@ static void _dpu_encoder_trigger_flush(s
+@@ -1735,6 +1750,18 @@ static void _dpu_encoder_trigger_flush(struct drm_encoder *drm_enc,
  	}
  
  
@@ -83,12 +85,15 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  	if (extra_flush_bits && ctl->ops.update_pending_flush)
  		ctl->ops.update_pending_flush(ctl, extra_flush_bits);
  
---- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c	2026-11-13 08:40:11.776822801 +0100
-+++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c	2026-11-13 08:47:02.154805700 +0100
-@@ -123,6 +123,23 @@ static void drm_mode_to_intf_timing_para
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
+index 534a288..1da8ea6 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
+@@ -122,6 +122,23 @@ static void drm_mode_to_intf_timing_params(
+ 		timing->hsync_pulse_width = timing->hsync_pulse_width >> 1;
  	}
  
- 	/*
++	/*
 +	 * DP with DSC keeps the (wide bus) timing of the uncompressed mode: the
 +	 * DP controller's DTO paces the compressed data. The interface only
 +	 * needs to know how many clocks of each line carry data, plus a few
@@ -105,13 +110,14 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
 +		timing->h_back_porch += extra;
 +	}
 +
-+	/*
+ 	/*
  	 * for DSI, if compression is enabled, then divide the horizonal active
  	 * timing parameters by compression ratio. bits of 3 components(R/G/B)
- 	 * is compressed into bits of 1 pixel.
---- a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c	2026-11-13 08:40:11.574472829 +0100
-+++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c	2026-11-13 08:46:47.107460400 +0100
-@@ -197,9 +197,7 @@ static void dpu_hw_intf_setup_timing_eng
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c
+index 83f36cc..a476f11 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.c
+@@ -197,9 +197,7 @@ static void dpu_hw_intf_setup_timing_engine(struct dpu_hw_intf *intf,
  		data_width = p->width >> 1;
  	}
  
@@ -122,7 +128,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  		intf_cfg2 |= INTF_CFG2_DCE_DATA_COMPRESS;
  
  	hsync_data_start_x = hsync_start_x;
-@@ -221,6 +219,17 @@ static void dpu_hw_intf_setup_timing_eng
+@@ -221,6 +219,17 @@ static void dpu_hw_intf_setup_timing_engine(struct dpu_hw_intf *intf,
  		display_hctl = active_hctl;
  
  		intf_cfg |= INTF_CFG_ACTIVE_H_EN | INTF_CFG_ACTIVE_V_EN;
@@ -140,8 +146,10 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  	}
  
  	den_polarity = 0;
---- a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.h	2026-11-13 08:40:11.574247772 +0100
-+++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.h	2026-11-13 08:46:53.621283000 +0100
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.h b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.h
+index d4ea189..40b172d 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.h
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_intf.h
 @@ -36,6 +36,7 @@ struct dpu_hw_intf_timing_params {
  	bool wide_bus_en;
  	bool compression_en;
@@ -150,9 +158,11 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  };
  
  struct dpu_hw_intf_prog_fetch {
---- a/drivers/gpu/drm/msm/dp/dp_ctrl.c	2026-11-13 08:40:11.839811464 +0100
-+++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c	2026-11-13 09:07:22.942248000 +0100
-@@ -315,8 +315,11 @@ static void msm_dp_ctrl_mainlink_enable(
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 780341d..607731d 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -399,8 +399,11 @@ static void msm_dp_ctrl_mainlink_enable(struct msm_dp_ctrl_private *ctrl)
  
  	mainlink_ctrl = msm_dp_read_link(ctrl, REG_DP_MAINLINK_CTRL);
  
@@ -165,7 +175,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  	msm_dp_write_link(ctrl, REG_DP_MAINLINK_CTRL, mainlink_ctrl);
  
  	mainlink_ctrl |= DP_MAINLINK_CTRL_RESET;
-@@ -337,10 +340,42 @@ static void msm_dp_ctrl_mainlink_disable
+@@ -421,10 +424,42 @@ static void msm_dp_ctrl_mainlink_disable(struct msm_dp_ctrl_private *ctrl)
  	drm_dbg_dp(ctrl->drm_dev, "disable\n");
  
  	mainlink_ctrl = msm_dp_read_link(ctrl, REG_DP_MAINLINK_CTRL);
@@ -209,21 +219,21 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  static void msm_dp_setup_peripheral_flush(struct msm_dp_ctrl_private *ctrl)
  {
  	u32 mainlink_ctrl;
-@@ -1251,11 +1286,22 @@ static void msm_dp_ctrl_calc_tu_paramete
+@@ -1362,11 +1397,22 @@ static void msm_dp_ctrl_calc_tu_parameters(struct msm_dp_ctrl_private *ctrl,
  	in.nlanes = ctrl->link->link_params.num_lanes;
- 	in.bpp = ctrl->panel->msm_dp_mode.bpp;
- 	in.pixel_enc = ctrl->panel->msm_dp_mode.out_fmt_is_yuv_420 ? 420 : 444;
+ 	in.bpp = panel->msm_dp_mode.bpp;
+ 	in.pixel_enc = panel->msm_dp_mode.out_fmt_is_yuv_420 ? 420 : 444;
 -	in.dsc_en = 0;
  	in.async_en = 0;
 -	in.fec_en = 0;
 -	in.num_of_dsc_slices = 0;
 -	in.compress_ratio = 100;
-+	if (ctrl->panel->msm_dp_mode.dsc_en) {
-+		const struct drm_dsc_config *dsc = &ctrl->panel->msm_dp_mode.dsc;
++	if (panel->msm_dp_mode.dsc_en) {
++		const struct drm_dsc_config *dsc = &panel->msm_dp_mode.dsc;
 +
 +		/* bpp stays the uncompressed one, the ratio brings it to 8 */
 +		in.dsc_en = 1;
-+		in.fec_en = ctrl->panel->fec_supported;
++		in.fec_en = panel->fec_supported;
 +		in.num_of_dsc_slices = dsc->slice_count;
 +		in.compress_ratio = DIV_ROUND_CLOSEST(in.bpp * 100,
 +						      dsc->bits_per_pixel >> 4);
@@ -236,32 +246,32 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  
  	_dp_ctrl_calc_tu(ctrl, &in, tu_table);
  }
-@@ -1691,6 +1737,11 @@ static int msm_dp_ctrl_setup_main_link(s
+@@ -1811,6 +1857,11 @@ static int msm_dp_ctrl_setup_main_link(struct msm_dp_ctrl_private *ctrl,
  	 * a link training pattern, we have to first do soft reset.
  	 */
  
 +	/* DSC runs with FEC: tell the sink before training, as downstream does */
-+	if (ctrl->panel->fec_supported)
++	if (panel->fec_supported)
 +		drm_dp_dpcd_write_byte(ctrl->aux, DP_FEC_CONFIGURATION,
-+				       ctrl->panel->msm_dp_mode.dsc_en ? DP_FEC_READY : 0);
++				       panel->msm_dp_mode.dsc_en ? DP_FEC_READY : 0);
 +
- 	ret = msm_dp_ctrl_link_train(ctrl, training_step);
+ 	ret = msm_dp_ctrl_link_train(ctrl, panel, training_step);
  
  	return ret;
-@@ -2533,16 +2584,26 @@ int msm_dp_ctrl_on_stream(struct msm_dp_
- 		pixel_rate_orig,
- 		ctrl->panel->msm_dp_mode.out_fmt_is_yuv_420);
+@@ -2696,16 +2747,26 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
+ 	msm_dp_ctrl_config_msa(ctrl, panel,
+ 		ctrl->link->link_params.rate);
  
--	msm_dp_panel_clear_dsc_dto(ctrl->panel);
+-	msm_dp_panel_clear_dsc_dto(panel);
 +	/* DTO, PPS and compression mode, or all of them off */
-+	msm_dp_panel_config_dsc(ctrl->panel);
++	msm_dp_panel_config_dsc(panel);
  
- 	msm_dp_ctrl_setup_tr_unit(ctrl);
+ 	msm_dp_ctrl_setup_tr_unit(ctrl, panel);
  
 +	/* Sink decompression on before the first compressed frame */
-+	if (ctrl->panel->dsc_supported)
++	if (panel->dsc_supported)
 +		drm_dp_dpcd_write_byte(ctrl->aux, DP_DSC_ENABLE,
-+				       ctrl->panel->msm_dp_mode.dsc_en ? DP_DECOMPRESSION_EN : 0);
++				       panel->msm_dp_mode.dsc_en ? DP_DECOMPRESSION_EN : 0);
 +
  	msm_dp_write_link(ctrl, REG_DP_STATE_CTRL, DP_STATE_CTRL_SEND_VIDEO);
  
@@ -270,24 +280,60 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  		return ret;
  
 +	/* After training and with the stream running, as downstream */
-+	if (ctrl->panel->msm_dp_mode.dsc_en && ctrl->panel->fec_supported)
++	if (panel->msm_dp_mode.dsc_en && panel->fec_supported)
 +		msm_dp_ctrl_enable_fec(ctrl);
 +
  	mainlink_ready = msm_dp_ctrl_mainlink_ready(ctrl);
  	drm_dbg_dp(ctrl->drm_dev,
  		"mainlink %s\n", mainlink_ready ? "READY" : "NOT READY");
---- a/drivers/gpu/drm/msm/dp/dp_display.c	2026-11-13 08:40:11.874795271 +0100
-+++ b/drivers/gpu/drm/msm/dp/dp_display.c	2026-11-13 08:53:52.295262400 +0100
-@@ -599,6 +599,8 @@ static int msm_dp_display_set_mode(struc
- 	drm_mode_copy(&dp->panel->msm_dp_mode.drm_mode, &mode->drm_mode);
- 	dp->panel->msm_dp_mode.bpp = mode->bpp;
- 	dp->panel->msm_dp_mode.out_fmt_is_yuv_420 = mode->out_fmt_is_yuv_420;
-+	dp->panel->msm_dp_mode.dsc_en = mode->dsc_en;
-+	dp->panel->msm_dp_mode.dsc = mode->dsc;
- 	msm_dp_panel_init_panel_info(dp->panel);
- 	return 0;
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index b580d6d..e89c296 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -462,6 +462,8 @@ static int msm_dp_hpd_unplug_handle(struct msm_dp_display_private *dp)
+ 	guard(mutex)(&dp->plugged_lock);
+ 
+ 	dp->panel->video_test = false;
++	dp->panel->dsc_supported = false;
++	dp->panel->fec_supported = false;
+ 
+ 	msm_dp_aux_enable_xfers(dp->aux, false);
+ 
+@@ -609,6 +611,13 @@ static int msm_dp_init_sub_modules(struct msm_dp_display_private *dp)
+ 	return rc;
  }
-@@ -741,12 +743,86 @@ enum drm_mode_status msm_dp_bridge_mode_
+ 
++static u32 msm_dp_display_max_bpp(struct msm_dp *dp)
++{
++	u32 bpp = dp->connector->display_info.bpc * 3;
++
++	return bpp ? bpp : 24;
++}
++
+ static int msm_dp_display_set_mode(struct msm_dp *msm_dp_display,
+ 				   const struct drm_display_mode *adjusted_mode,
+ 				   struct msm_dp_panel *msm_dp_panel)
+@@ -623,6 +632,19 @@ static int msm_dp_display_set_mode(struct msm_dp *msm_dp_display,
+ 	else
+ 		bpp = msm_dp_panel->connector->display_info.bpc * 3;
+ 
++	/* Same choice as msm_dp_mode_uses_dsc() made for the DPU topology */
++	msm_dp_panel->msm_dp_mode.dsc_en = !msm_dp_display->is_edp &&
++		msm_dp_panel_dsc_compute(msm_dp_panel, adjusted_mode,
++					 msm_dp_display_max_bpp(msm_dp_display),
++					 dp->wide_bus_supported,
++					 &msm_dp_panel->msm_dp_mode.dsc);
++	if (msm_dp_panel->msm_dp_mode.dsc_en)
++		drm_info(dp->drm_dev, "DP %ux%u@%u with DSC: %u slices, %u bpc in, 8 bpp out\n",
++			 adjusted_mode->hdisplay, adjusted_mode->vdisplay,
++			 drm_mode_vrefresh(adjusted_mode),
++			 msm_dp_panel->msm_dp_mode.dsc.slice_count,
++			 msm_dp_panel->msm_dp_mode.dsc.bits_per_component);
++
+ 	msm_dp_panel_init_panel_info(msm_dp_panel, adjusted_mode, bpp ? bpp : 24);
+ 
+ 	/* populate wide_bus_support to different layers */
+@@ -817,12 +839,79 @@ enum drm_mode_status msm_dp_display_mode_valid(struct msm_dp *dp,
  	mode_rate_khz = link_pclk_khz * mode_bpp;
  	supported_rate_khz = link_info->num_lanes * link_info->rate * 8;
  
@@ -299,13 +345,6 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  	return MODE_OK;
  }
  
-+static u32 msm_dp_display_max_bpp(struct msm_dp *dp)
-+{
-+	u32 bpp = dp->connector->display_info.bpc * 3;
-+
-+	return bpp ? bpp : 24;
-+}
-+
 +/**
 + * msm_dp_mode_uses_dsc - would this mode be sent with DSC?
 + * @dp: the DP display
@@ -351,7 +390,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
 +
 +	msm_dp_display = container_of(dp, struct msm_dp_display_private, msm_dp_display);
 +
-+	return msm_dp_display->msm_dp_mode.dsc_en ? &msm_dp_display->msm_dp_mode.dsc : NULL;
++	return msm_dp_display->panel->msm_dp_mode.dsc_en ? &msm_dp_display->panel->msm_dp_mode.dsc : NULL;
 +}
 +
 +/**
@@ -375,7 +414,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  int msm_dp_display_get_modes(struct msm_dp *dp)
  {
  	struct msm_dp_display_private *msm_dp_display;
-@@ -1294,7 +1370,12 @@ void __exit msm_dp_unregister(void)
+@@ -1417,7 +1506,12 @@ void __exit msm_dp_unregister(void)
  bool msm_dp_needs_periph_flush(const struct msm_dp *msm_dp_display,
  			       const struct drm_display_mode *mode)
  {
@@ -385,32 +424,14 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
 +
 +	/* The PPS SDP of DSC goes out with the peripheral flush too */
 +	return drm_mode_is_420_only(&msm_dp_display->connector->display_info, mode) ||
-+	       dp->msm_dp_mode.dsc_en;
++	       dp->panel->msm_dp_mode.dsc_en;
  }
  
  bool msm_dp_wide_bus_available(const struct msm_dp *msm_dp_display)
-@@ -1543,6 +1624,19 @@ void msm_dp_bridge_mode_set(struct drm_b
- 	/* populate wide_bus_support to different layers */
- 	msm_dp_display->ctrl->wide_bus_en =
- 		msm_dp_display->msm_dp_mode.out_fmt_is_yuv_420 ? false : msm_dp_display->wide_bus_supported;
-+
-+	/* Same choice as msm_dp_mode_uses_dsc() made for the DPU topology */
-+	msm_dp_display->msm_dp_mode.dsc_en = !dp->is_edp &&
-+		msm_dp_panel_dsc_compute(msm_dp_panel, adjusted_mode,
-+					 msm_dp_display_max_bpp(dp),
-+					 msm_dp_display->ctrl->wide_bus_en,
-+					 &msm_dp_display->msm_dp_mode.dsc);
-+	if (msm_dp_display->msm_dp_mode.dsc_en)
-+		drm_info(dp->drm_dev, "DP %ux%u@%u with DSC: %u slices, %u bpc in, 8 bpp out\n",
-+			 adjusted_mode->hdisplay, adjusted_mode->vdisplay,
-+			 drm_mode_vrefresh(adjusted_mode),
-+			 msm_dp_display->msm_dp_mode.dsc.slice_count,
-+			 msm_dp_display->msm_dp_mode.dsc.bits_per_component);
- }
- 
- void msm_dp_bridge_hpd_enable(struct drm_bridge *bridge)
---- a/drivers/gpu/drm/msm/dp/dp_panel.c	2026-11-13 08:40:11.841056614 +0100
-+++ b/drivers/gpu/drm/msm/dp/dp_panel.c	2026-11-13 09:07:23.221458500 +0100
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index fe5abe9..8370383 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.c
++++ b/drivers/gpu/drm/msm/dp/dp_panel.c
 @@ -6,18 +6,39 @@
  #include "dp_panel.h"
  #include "dp_reg.h"
@@ -451,26 +472,20 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  struct msm_dp_panel_private {
  	struct device *dev;
  	struct drm_device *drm_dev;
-@@ -274,6 +295,8 @@ int msm_dp_panel_read_sink_caps(struct m
- 	if (rc)
- 		return rc;
+@@ -365,6 +386,11 @@ int msm_dp_panel_read_link_caps(struct msm_dp_panel *msm_dp_panel,
  
+ 	rc = drm_dp_read_downstream_info(panel->aux, msm_dp_panel->dpcd,
+ 					 msm_dp_panel->downstream_ports);
++	if (rc)
++		return rc;
++
 +	msm_dp_panel_read_dsc_caps(panel);
 +
- 	drm_edid_free(msm_dp_panel->drm_edid);
- 
- 	msm_dp_panel->drm_edid = drm_edid_read_ddc(connector, &panel->aux->ddc);
-@@ -299,6 +322,8 @@ void msm_dp_panel_unplugged(struct msm_d
- 	drm_edid_connector_update(connector, NULL);
- 	drm_edid_free(msm_dp_panel->drm_edid);
- 	msm_dp_panel->drm_edid = NULL;
-+	msm_dp_panel->dsc_supported = false;
-+	msm_dp_panel->fec_supported = false;
+ 	return rc;
  }
  
- u32 msm_dp_panel_get_mode_bpp(struct msm_dp_panel *msm_dp_panel,
-@@ -484,6 +509,283 @@ void msm_dp_panel_clear_dsc_dto(struct m
- 	msm_dp_write_p0(panel, MMSS_DP_DSC_DTO, 0x0);
+@@ -536,6 +562,283 @@ void msm_dp_panel_clear_dsc_dto(struct msm_dp_panel *msm_dp_panel)
+ 	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO, 0x0);
  }
  
 +static void msm_dp_panel_read_dsc_caps(struct msm_dp_panel_private *panel)
@@ -695,12 +710,12 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
 +
 +	if (!msm_dp_panel->msm_dp_mode.dsc_en) {
 +		msm_dp_write_link(panel, REG_DP_COMPRESSION_MODE_CTRL, 0);
-+		msm_dp_write_p0(panel, MMSS_DP_DSC_DTO, 0);
++		msm_dp_write_pn(panel, MMSS_DP_DSC_DTO, 0);
 +		return;
 +	}
 +
-+	msm_dp_write_p0(panel, MMSS_DP_DSC_DTO_COUNT, msm_dsc_dp_pclk_per_line(dsc));
-+	msm_dp_write_p0(panel, MMSS_DP_DSC_DTO, DP_DSC_DTO_EN | DP_DSC_DTO_EN2 |
++	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO_COUNT, msm_dsc_dp_pclk_per_line(dsc));
++	msm_dp_write_pn(panel, MMSS_DP_DSC_DTO, DP_DSC_DTO_EN | DP_DSC_DTO_EN2 |
 +			(MSM_DSC_DP_DTO_N << DP_DSC_DTO_N_SHIFT) |
 +			(MSM_DSC_DP_DTO_D << DP_DSC_DTO_D_SHIFT));
 +
@@ -753,7 +768,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  static void msm_dp_panel_send_vsc_sdp(struct msm_dp_panel_private *panel, struct dp_sdp *vsc_sdp)
  {
  	u32 header[2];
-@@ -797,8 +1099,14 @@ int msm_dp_panel_init_panel_info(struct
+@@ -861,8 +1164,14 @@ int msm_dp_panel_init_panel_info(struct msm_dp_panel *msm_dp_panel,
  				drm_mode->clock);
  	drm_dbg_dp(panel->drm_dev, "bpp = %d\n", msm_dp_panel->msm_dp_mode.bpp);
  
@@ -770,8 +785,10 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  
  	drm_dbg_dp(panel->drm_dev, "updated bpp = %d\n",
  				msm_dp_panel->msm_dp_mode.bpp);
---- a/drivers/gpu/drm/msm/dp/dp_panel.h	2026-11-13 08:40:11.841167192 +0100
-+++ b/drivers/gpu/drm/msm/dp/dp_panel.h	2026-11-13 09:07:13.551346100 +0100
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index 27225ae..e1a43ca 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
 @@ -8,6 +8,8 @@
  
  #include <drm/drm_modes.h>
@@ -791,7 +808,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  };
  
  struct msm_dp_panel_psr {
-@@ -40,6 +45,11 @@ struct msm_dp_panel {
+@@ -48,6 +53,11 @@ struct msm_dp_panel {
  	bool video_test;
  	bool vsc_sdp_supported;
  
@@ -803,7 +820,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  	/* From the connector state, before the stream is programmed */
  	bool hdr_enabled;
  	bool bt2020;
-@@ -64,6 +74,12 @@ void msm_dp_panel_handle_sink_request(st
+@@ -73,6 +83,12 @@ void msm_dp_panel_handle_sink_request(struct msm_dp_panel *msm_dp_panel,
  void msm_dp_panel_tpg_config(struct msm_dp_panel *msm_dp_panel, bool enable);
  
  void msm_dp_panel_clear_dsc_dto(struct msm_dp_panel *msm_dp_panel);
@@ -816,9 +833,11 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  
  void msm_dp_panel_enable_vsc_sdp(struct msm_dp_panel *msm_dp_panel, struct dp_sdp *vsc_sdp);
  void msm_dp_panel_disable_vsc_sdp(struct msm_dp_panel *msm_dp_panel);
---- a/drivers/gpu/drm/msm/dp/dp_reg.h	2026-11-13 08:40:11.841246401 +0100
-+++ b/drivers/gpu/drm/msm/dp/dp_reg.h	2026-11-13 08:48:58.263921700 +0100
-@@ -221,6 +221,24 @@
+diff --git a/drivers/gpu/drm/msm/dp/dp_reg.h b/drivers/gpu/drm/msm/dp/dp_reg.h
+index 8291a03..002b8c0 100644
+--- a/drivers/gpu/drm/msm/dp/dp_reg.h
++++ b/drivers/gpu/drm/msm/dp/dp_reg.h
+@@ -223,6 +223,24 @@
  #define MMSS_DP_PSR_CRC_B			(0x00000158)
  
  #define REG_DP_COMPRESSION_MODE_CTRL		(0x00000180)
@@ -843,7 +862,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  
  #define MMSS_DP_AUDIO_CFG			(0x00000200)
  #define MMSS_DP_AUDIO_STATUS			(0x00000204)
-@@ -330,6 +348,12 @@
+@@ -361,6 +379,12 @@
  
  #define MMSS_DP_TPG_MAIN_CONTROL		(0x00000060)
  #define MMSS_DP_DSC_DTO				(0x0000007C)
@@ -856,9 +875,11 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  #define DP_TPG_CHECKERED_RECT_PATTERN		(0x00000100)
  
  #define MMSS_DP_TPG_VIDEO_CONFIG		(0x00000064)
---- a/drivers/gpu/drm/msm/msm_drv.h	2026-11-13 08:40:11.576042951 +0100
-+++ b/drivers/gpu/drm/msm/msm_drv.h	2026-11-13 08:53:39.880767600 +0100
-@@ -364,6 +364,10 @@ void msm_dp_snapshot(struct msm_disp_sta
+diff --git a/drivers/gpu/drm/msm/msm_drv.h b/drivers/gpu/drm/msm/msm_drv.h
+index bf5e565..f208c06 100644
+--- a/drivers/gpu/drm/msm/msm_drv.h
++++ b/drivers/gpu/drm/msm/msm_drv.h
+@@ -362,6 +362,10 @@ void msm_dp_snapshot(struct msm_disp_state *disp_state, struct msm_dp *dp_displa
  bool msm_dp_needs_periph_flush(const struct msm_dp *dp_display,
  			       const struct drm_display_mode *mode);
  bool msm_dp_wide_bus_available(const struct msm_dp *dp_display);
@@ -869,7 +890,7 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  
  #else
  static inline int __init msm_dp_register(void)
-@@ -396,6 +400,21 @@ static inline bool msm_dp_wide_bus_avail
+@@ -394,6 +398,21 @@ static inline bool msm_dp_wide_bus_available(const struct msm_dp *dp_display)
  	return false;
  }
  
@@ -891,9 +912,11 @@ Register use and the DTO arithmetic follow Qualcomm's downstream driver
  #endif
  
  #ifdef CONFIG_DRM_MSM_MDP4
---- a/drivers/gpu/drm/msm/msm_dsc_helper.h	2026-09-14 13:41:11.000000000 +0200
-+++ b/drivers/gpu/drm/msm/msm_dsc_helper.h	2026-11-13 08:46:31.690806100 +0100
-@@ -24,4 +24,59 @@ static inline u32 msm_dsc_get_bytes_per_
+diff --git a/drivers/gpu/drm/msm/msm_dsc_helper.h b/drivers/gpu/drm/msm/msm_dsc_helper.h
+index 63f9552..0f19545 100644
+--- a/drivers/gpu/drm/msm/msm_dsc_helper.h
++++ b/drivers/gpu/drm/msm/msm_dsc_helper.h
+@@ -24,4 +24,59 @@ static inline u32 msm_dsc_get_bytes_per_line(const struct drm_dsc_config *dsc)
  	return dsc->slice_count * dsc->slice_chunk_size;
  }
  

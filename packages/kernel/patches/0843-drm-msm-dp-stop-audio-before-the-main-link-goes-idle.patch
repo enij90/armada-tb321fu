@@ -16,9 +16,11 @@ atomic_disable, before PUSH_IDLE. post_disable's wait then returns at
 once. Tested: 10 plugs, all with audio (before: about one in two muted).
 
 ---
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index c0c150e..68c545a 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -1426,6 +1426,19 @@
+@@ -1521,6 +1521,14 @@ void msm_dp_display_atomic_disable(struct msm_dp *dp)
  	if (!dp->power_on)
  		return;
  
@@ -28,12 +30,7 @@ once. Tested: 10 plugs, all with audio (before: about one in two muted).
 +	 * into it and its next start times out. Lenovo's driver also turns
 +	 * audio off before the stream's pre-disable.
 +	 */
-+	if (dp->audio_enabled) {
-+		msm_dp_display_handle_plugged_change(dp, false);
-+		if (!wait_for_completion_timeout(&msm_dp_display->audio_comp,
-+						 HZ * 5))
-+			DRM_ERROR("audio comp timeout\n");
-+	}
++	msm_dp_display_audio_notify_disable(msm_dp_display);
 +
  	msm_dp_ctrl_push_idle(msm_dp_display->ctrl);
  }

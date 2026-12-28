@@ -18,6 +18,8 @@ the same (the motor is saturated, it only gets louder) and Android uses
 default and add a gain_ceiling module parameter.
 
 ---
+diff --git a/drivers/input/misc/aw86937-y700.c b/drivers/input/misc/aw86937-y700.c
+index aded907..93aa4e6 100644
 --- a/drivers/input/misc/aw86937-y700.c
 +++ b/drivers/input/misc/aw86937-y700.c
 @@ -3,10 +3,9 @@
@@ -70,7 +72,7 @@ default and add a gain_ceiling module parameter.
  struct aw86937_y700 {
  	struct device *dev;
  	struct input_dev *input_dev;
-@@ -155,6 +165,8 @@
+@@ -155,6 +165,8 @@ static const struct aw86937_y700_sram_header aw86937_y700_header = {
  };
  
  static const struct aw86937_y700_reg_init aw86937_y700_android_profile[] = {
@@ -79,7 +81,7 @@ default and add a gain_ceiling module parameter.
  	{ AW86937_SYSCTRL4_REG, AW86937_SYSCTRL4_GAIN_BYPASS_MASK,
  	  AW86937_SYSCTRL4_GAIN_BYPASS_MASK },
  	{ AW86937_D2SCFG_REG, 0x0f, 0x04 },
-@@ -752,7 +764,8 @@
+@@ -752,7 +764,8 @@ static int aw86937_y700_ff_playback(struct input_dev *input, int effect_id,
  				    effect->u.rumble.weak_magnitude);
  		}
  		if (level) {
@@ -89,7 +91,7 @@ default and add a gain_ceiling module parameter.
  			if (!gain)
  				gain = 1;
  
-@@ -804,6 +817,7 @@
+@@ -804,6 +817,7 @@ static const char *aw86937_y700_name(struct device *dev, unsigned short addr)
  static int aw86937_y700_probe(struct i2c_client *client)
  {
  	struct aw86937_y700 *haptics;
@@ -97,7 +99,7 @@ default and add a gain_ceiling module parameter.
  	unsigned int hi, lo, playcfg1;
  	int err;
  
-@@ -823,6 +837,20 @@
+@@ -823,6 +837,20 @@ static int aw86937_y700_probe(struct i2c_client *client)
  		return dev_err_probe(&client->dev, PTR_ERR(haptics->regmap),
  				     "failed to allocate regmap\n");
  
@@ -118,7 +120,7 @@ default and add a gain_ceiling module parameter.
  	err = regmap_read(haptics->regmap, AW86937_CHIPIDH_REG, &hi);
  	if (err)
  		return dev_err_probe(&client->dev, err,
-@@ -882,7 +910,7 @@
+@@ -882,7 +910,7 @@ static int aw86937_y700_probe(struct i2c_client *client)
  	dev_info(&client->dev,
  		 "AW86937 haptics ready chip_id=0x%04x playcfg1=0x%02x pwm_mode=%u gain_ceiling=0x%02x input=%s\n",
  		 haptics->chip_id, playcfg1, AW86937_PWM_MODE_DEFAULT,

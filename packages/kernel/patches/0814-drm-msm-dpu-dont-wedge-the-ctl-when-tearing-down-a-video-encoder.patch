@@ -34,9 +34,11 @@ merge_3d reset, its flush and intf_cfg.merge_3d on mode_3d, as the enable
 paths do.
 
 ---
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+index 91d414a..5908696 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-@@ -2313,11 +2313,14 @@
+@@ -2334,11 +2334,14 @@ void dpu_encoder_helper_phys_cleanup(struct dpu_encoder_phys *phys_enc)
  {
  	struct dpu_hw_ctl *ctl = phys_enc->hw_ctl;
  	struct dpu_hw_intf_cfg intf_cfg = { 0 };
@@ -51,7 +53,7 @@ paths do.
  	ctl->ops.reset(ctl);
  
  	dpu_encoder_helper_reset_mixers(phys_enc);
-@@ -2357,8 +2360,13 @@
+@@ -2378,8 +2381,13 @@ void dpu_encoder_helper_phys_cleanup(struct dpu_encoder_phys *phys_enc)
  	if (dpu_enc->cwb_mask)
  		dpu_encoder_helper_phys_setup_cwb(phys_enc, false);
  
@@ -67,7 +69,7 @@ paths do.
  		phys_enc->hw_pp->merge_3d->ops.setup_3d_mode(phys_enc->hw_pp->merge_3d,
  				BLEND_3D_NONE);
  		if (ctl->ops.update_pending_flush_merge_3d)
-@@ -2381,7 +2389,7 @@
+@@ -2402,7 +2410,7 @@ void dpu_encoder_helper_phys_cleanup(struct dpu_encoder_phys *phys_enc)
  	}
  
  	intf_cfg.stream_sel = 0; /* Ignored by reset_intf_cfg */
@@ -76,7 +78,7 @@ paths do.
  	intf_cfg.dsc = dpu_encoder_helper_get_dsc(phys_enc);
  	intf_cfg.cwb = dpu_enc->cwb_mask;
  
-@@ -2390,14 +2398,21 @@
+@@ -2411,14 +2419,21 @@ void dpu_encoder_helper_phys_cleanup(struct dpu_encoder_phys *phys_enc)
  	if (phys_enc->hw_wb)
  		intf_cfg.wb = phys_enc->hw_wb->idx;
  

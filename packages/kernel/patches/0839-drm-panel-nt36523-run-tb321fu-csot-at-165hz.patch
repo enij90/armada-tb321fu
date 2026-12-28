@@ -12,9 +12,11 @@ clock, lowering the rate with a longer VFP.
 This also puts VRR on the CSOT panel in the same panel class where it was
 validated on the BOE panel. Untested on CSOT hardware.
 ---
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36523.c b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
+index f9943f2..1a4e9a0 100644
 --- a/drivers/gpu/drm/panel/panel-novatek-nt36523.c
 +++ b/drivers/gpu/drm/panel/panel-novatek-nt36523.c
-@@ -754,8 +754,13 @@
+@@ -755,8 +755,13 @@ static int kirby_csot_init_sequence(struct panel_info *pinfo)
  				    0x91, 0x02, 0x47, 0x00, 0x0b, 0x05, 0x0e,
  				    0x03, 0x68);
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x92, 0x10, 0xe0);
@@ -30,7 +32,7 @@ validated on the BOE panel. Untested on CSOT hardware.
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0xbb, 0x13);
  	mipi_dsi_dual_dcs_write_seq(dsi0, dsi1, 0x3b,
  				    0x03, 0x04, 0x1e, 0x04, 0x04, 0x01);
-@@ -1272,39 +1277,30 @@
+@@ -1273,39 +1278,30 @@ static const struct drm_display_mode nabu_csot_modes[] = {
  	},
  };
  

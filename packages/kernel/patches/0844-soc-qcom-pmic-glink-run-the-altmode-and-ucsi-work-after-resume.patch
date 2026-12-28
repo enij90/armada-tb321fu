@@ -27,29 +27,11 @@ ucsi_resume() from the driver's resume hung the tablet on resume.
 
 Link: https://lore.kernel.org/all/20250110-soc-qcom-pmic-glink-fix-device-access-on-worker-while-suspended-v1-1-e32fd6bf322e@linaro.org/
 ---
---- a/drivers/soc/qcom/pmic_glink_altmode.c
-+++ b/drivers/soc/qcom/pmic_glink_altmode.c
-@@ -451,7 +451,7 @@
- 	alt_port->mode = mode;
- 	alt_port->hpd_state = hpd_state;
- 	alt_port->hpd_irq = hpd_irq;
--	schedule_work(&alt_port->work);
-+	queue_work(system_freezable_wq, &alt_port->work);
- }
- 
- #define SC8280XP_DPAM_MASK	0x3f
-@@ -502,7 +502,7 @@
- 		alt_port->tbt_data = *tbt;
- 	}
- 
--	schedule_work(&alt_port->work);
-+	queue_work(system_freezable_wq, &alt_port->work);
- }
- 
- static void pmic_glink_altmode_callback(const void *data, size_t len, void *priv)
+diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
+index af72fc3..5b421bb 100644
 --- a/drivers/usb/typec/ucsi/ucsi_glink.c
 +++ b/drivers/usb/typec/ucsi/ucsi_glink.c
-@@ -506,7 +506,7 @@
+@@ -506,7 +506,7 @@ static void pmic_glink_ucsi_callback(const void *data, size_t len, void *priv)
  		pmic_glink_ucsi_write_ack(ucsi, data, len);
  		break;
  	case UC_UCSI_USBC_NOTIFY_IND:

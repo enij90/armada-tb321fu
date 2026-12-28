@@ -9,10 +9,12 @@ an HDMI sink behind it, as i915 does in
 intel_dp_configure_protocol_converter().
 
 ---
---- a/drivers/gpu/drm/msm/dp/dp_display.c	2026-11-12 17:52:49.619148952 +0100
-+++ b/drivers/gpu/drm/msm/dp/dp_display.c	2026-11-12 17:52:49.600267011 +0100
-@@ -1383,6 +1383,26 @@
- 		   panel->bt2020, dp->msm_dp_mode.bpp);
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index b4bd4f5..b580d6d 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -631,6 +631,26 @@ static int msm_dp_display_set_mode(struct msm_dp *msm_dp_display,
+ 	return 0;
  }
  
 +/*
@@ -35,15 +37,15 @@ intel_dp_configure_protocol_converter().
 +	drm_dbg_dp(dp->drm_dev, "protocol converter hdmi=%u ret=%d\n", val, ret);
 +}
 +
- void msm_dp_bridge_atomic_enable(struct drm_bridge *drm_bridge,
- 				 struct drm_atomic_commit *state)
+ static int msm_dp_display_prepare_link(struct msm_dp_display_private *dp)
  {
-@@ -1422,6 +1442,8 @@
+ 	struct msm_dp *msm_dp_display = &dp->msm_dp_display;
+@@ -656,6 +676,8 @@ static int msm_dp_display_prepare_link(struct msm_dp_display_private *dp)
  		force_link_train = true;
  	}
  
-+	msm_dp_display_config_protocol_converter(msm_dp_display);
++	msm_dp_display_config_protocol_converter(dp);
 +
- 	rc = msm_dp_ctrl_on_link(msm_dp_display->ctrl);
+ 	rc = msm_dp_ctrl_on_link(dp->ctrl, dp->panel);
  	if (rc) {
  		DRM_ERROR("Failed link training (rc=%d)\n", rc);

@@ -7,9 +7,11 @@ limit with no current, so UPower, KDE and Steam show it charging. When a
 limit below 100% is set, the capacity is at or above the start threshold
 and no charge current flows, report not charging instead.
 ---
+diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
+index 0779cfd..545a98b 100644
 --- a/drivers/power/supply/qcom_battmgr.c
 +++ b/drivers/power/supply/qcom_battmgr.c
-@@ -333,6 +333,7 @@
+@@ -333,6 +333,7 @@ struct qcom_battmgr {
  
  	/* Firmware that reports the battery current negative while charging */
  	bool invert_current;
@@ -17,7 +19,7 @@ and no charge current flows, report not charging instead.
  	u32 hq_value;
  
  	int error;
-@@ -526,6 +527,27 @@
+@@ -526,6 +527,27 @@ static int qcom_battmgr_bat_sc8280xp_update(struct qcom_battmgr *battmgr,
  	return ret;
  }
  
@@ -45,7 +47,7 @@ and no charge current flows, report not charging instead.
  static int qcom_battmgr_bat_get_property(struct power_supply *psy,
  					 enum power_supply_property psp,
  					 union power_supply_propval *val)
-@@ -548,6 +570,9 @@
+@@ -548,6 +570,9 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
  	switch (psp) {
  	case POWER_SUPPLY_PROP_STATUS:
  		val->intval = battmgr->status.status;
@@ -55,7 +57,7 @@ and no charge current flows, report not charging instead.
  		break;
  	case POWER_SUPPLY_PROP_CHARGE_TYPE:
  		val->intval = battmgr->info.charge_type;
-@@ -1824,6 +1849,7 @@
+@@ -1851,6 +1876,7 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  	 * while charging: UPower then shows a charging tablet as discharging.
  	 */
  	battmgr->invert_current = of_machine_is_compatible("lenovo,tb321fu");

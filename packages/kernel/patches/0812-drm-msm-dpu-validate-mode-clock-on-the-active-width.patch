@@ -10,9 +10,11 @@ drive: the Lenovo TB321FU BOE panel at 1600x2560@165 over bonded DSI
 the same figure the downstream SDE driver uses. Validate with the same
 formula the clock calculation uses.
 
---- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c	2026-09-30 19:32:47.440466904 +0200
-+++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c	2026-09-30 19:32:47.441927899 +0200
-@@ -1796,8 +1796,15 @@
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+index cfda5ab..6f26264 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+@@ -1818,8 +1818,15 @@ static enum drm_mode_status dpu_crtc_mode_valid(struct drm_crtc *crtc,
  	    mode->hdisplay > dpu_kms->catalog->caps->max_mixer_width)
  		return MODE_BAD_HVALUE;
  

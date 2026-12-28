@@ -13,9 +13,11 @@ active, reading /sys/power/wakeup_count then blocks forever, and
 Plasma's power button and idle suspend wait 25 s for the powerdevil
 helper's D-Bus timeout before suspending.
 ---
+diff --git a/drivers/rtc/interface.c b/drivers/rtc/interface.c
+index 96626f8..ba4f92a 100644
 --- a/drivers/rtc/interface.c
 +++ b/drivers/rtc/interface.c
-@@ -980,6 +980,7 @@
+@@ -980,6 +980,7 @@ void rtc_timer_do_work(struct work_struct *work)
  again:
  	err = __rtc_read_time(rtc, &tm);
  	if (err) {

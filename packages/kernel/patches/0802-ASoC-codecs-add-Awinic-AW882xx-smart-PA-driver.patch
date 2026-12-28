@@ -1,6 +1,8 @@
+diff --git a/sound/soc/codecs/Kconfig b/sound/soc/codecs/Kconfig
+index ba59dab..d814dcf 100644
 --- a/sound/soc/codecs/Kconfig
 +++ b/sound/soc/codecs/Kconfig
-@@ -739,6 +739,14 @@
+@@ -749,6 +749,14 @@ config SND_SOC_AW88399
  	  digital Smart K audio amplifier and SKTune speaker
  	  protection algorithms.
  
@@ -15,13 +17,14 @@
  config SND_SOC_BD28623
  	tristate "ROHM BD28623 CODEC"
  	help
-
+diff --git a/sound/soc/codecs/Makefile b/sound/soc/codecs/Makefile
+index 3826f9e..9639c55 100644
 --- a/sound/soc/codecs/Makefile
 +++ b/sound/soc/codecs/Makefile
-@@ -55,6 +55,14 @@
- snd-soc-aw88166-y := aw88166.o
+@@ -56,6 +56,14 @@ snd-soc-aw88166-y := aw88166.o
  snd-soc-aw88261-y := aw88261.o
  snd-soc-aw88399-y := aw88399.o
+ snd-soc-aw88399-lib-y := aw88399-lib.o
 +snd-soc-aw882xx-y := aw882xx/aw882xx_bin_parse.o \
 +                     aw882xx/aw882xx_calib.o \
 +                     aw882xx/aw882xx_device.o \
@@ -33,16 +36,17 @@
  snd-soc-bd28623-y := bd28623.o
  snd-soc-bt-sco-y := bt-sco.o
  snd-soc-chv3-codec-y := chv3-codec.o
-@@ -496,6 +504,7 @@
- obj-$(CONFIG_SND_SOC_AW88166)	+=snd-soc-aw88166.o
+@@ -504,6 +512,7 @@ obj-$(CONFIG_SND_SOC_AW88166)	+=snd-soc-aw88166.o
  obj-$(CONFIG_SND_SOC_AW88261)	+=snd-soc-aw88261.o
  obj-$(CONFIG_SND_SOC_AW88399)	+= snd-soc-aw88399.o
+ obj-$(CONFIG_SND_SOC_AW88399_LIB) += snd-soc-aw88399-lib.o
 +obj-$(CONFIG_SND_SOC_AW882XX)	+= snd-soc-aw882xx.o
  obj-$(CONFIG_SND_SOC_BD28623)	+= snd-soc-bd28623.o
  obj-$(CONFIG_SND_SOC_BT_SCO)	+= snd-soc-bt-sco.o
  obj-$(CONFIG_SND_SOC_CHV3_CODEC) += snd-soc-chv3-codec.o
 diff --git a/sound/soc/codecs/aw882xx/aw882xx.c b/sound/soc/codecs/aw882xx/aw882xx.c
 new file mode 100644
+index 0000000..6362967
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx.c
 @@ -0,0 +1,2944 @@
@@ -2992,6 +2996,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx.h b/sound/soc/codecs/aw882xx/aw882xx.h
 new file mode 100644
+index 0000000..fa12e91
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx.h
 @@ -0,0 +1,227 @@
@@ -3224,6 +3229,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_bin_parse.c b/sound/soc/codecs/aw882xx/aw882xx_bin_parse.c
 new file mode 100644
+index 0000000..6a8562e
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_bin_parse.c
 @@ -0,0 +1,1421 @@
@@ -4650,6 +4656,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_bin_parse.h b/sound/soc/codecs/aw882xx/aw882xx_bin_parse.h
 new file mode 100644
+index 0000000..b47dbf6
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_bin_parse.h
 @@ -0,0 +1,102 @@
@@ -4757,6 +4764,7 @@ new file mode 100644
 +#endif
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_calib.c b/sound/soc/codecs/aw882xx/aw882xx_calib.c
 new file mode 100644
+index 0000000..52f2c61
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_calib.c
 @@ -0,0 +1,2451 @@
@@ -7213,6 +7221,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_calib.h b/sound/soc/codecs/aw882xx/aw882xx_calib.h
 new file mode 100644
+index 0000000..c26ca8f
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_calib.h
 @@ -0,0 +1,193 @@
@@ -7411,6 +7420,7 @@ new file mode 100644
 +#endif
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_data_type.h b/sound/soc/codecs/aw882xx/aw882xx_data_type.h
 new file mode 100644
+index 0000000..1321324
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_data_type.h
 @@ -0,0 +1,165 @@
@@ -7581,6 +7591,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_device.c b/sound/soc/codecs/aw882xx/aw882xx_device.c
 new file mode 100644
+index 0000000..f1e236f
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_device.c
 @@ -0,0 +1,1715 @@
@@ -9301,6 +9312,7 @@ new file mode 100644
 +}
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_device.h b/sound/soc/codecs/aw882xx/aw882xx_device.h
 new file mode 100644
+index 0000000..33c26f1
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_device.h
 @@ -0,0 +1,469 @@
@@ -9775,6 +9787,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_dsp.c b/sound/soc/codecs/aw882xx/aw882xx_dsp.c
 new file mode 100644
+index 0000000..54a2242
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_dsp.c
 @@ -0,0 +1,1347 @@
@@ -11127,6 +11140,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_dsp.h b/sound/soc/codecs/aw882xx/aw882xx_dsp.h
 new file mode 100644
+index 0000000..37ac816
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_dsp.h
 @@ -0,0 +1,116 @@
@@ -11248,6 +11262,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_init.c b/sound/soc/codecs/aw882xx/aw882xx_init.c
 new file mode 100644
+index 0000000..96b5bd0
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_init.c
 @@ -0,0 +1,2295 @@
@@ -13548,6 +13563,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_log.h b/sound/soc/codecs/aw882xx/aw882xx_log.h
 new file mode 100644
+index 0000000..cae62bf
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_log.h
 @@ -0,0 +1,35 @@
@@ -13588,6 +13604,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_monitor.c b/sound/soc/codecs/aw882xx/aw882xx_monitor.c
 new file mode 100644
+index 0000000..2f55eb4
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_monitor.c
 @@ -0,0 +1,1431 @@
@@ -15024,6 +15041,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_monitor.h b/sound/soc/codecs/aw882xx/aw882xx_monitor.h
 new file mode 100644
+index 0000000..832eeaa
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_monitor.h
 @@ -0,0 +1,234 @@
@@ -15263,6 +15281,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_1852_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_1852_reg.h
 new file mode 100644
+index 0000000..94af108
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_1852_reg.h
 @@ -0,0 +1,1927 @@
@@ -17195,6 +17214,7 @@ new file mode 100644
 +#endif  /* #ifndef  __AW_PID_1852_REG_H__ */
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_2013_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_2013_reg.h
 new file mode 100644
+index 0000000..04941f7
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_2013_reg.h
 @@ -0,0 +1,2158 @@
@@ -19358,6 +19378,7 @@ new file mode 100644
 +#endif  /* #ifndef  __AW_PID_2013_REG_H__ */
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_2032_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_2032_reg.h
 new file mode 100644
+index 0000000..6ab29ff
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_2032_reg.h
 @@ -0,0 +1,2008 @@
@@ -21371,6 +21392,7 @@ new file mode 100644
 +#endif  /* #ifndef  __AW_PID_2032_REG_H__ */
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_2055_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_2055_reg.h
 new file mode 100644
+index 0000000..67a78d8
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_2055_reg.h
 @@ -0,0 +1,2034 @@
@@ -23410,6 +23432,7 @@ new file mode 100644
 +#endif  /* #ifndef  __AW_PID_2055_REG_H__ */
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_2055a_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_2055a_reg.h
 new file mode 100644
+index 0000000..9bed31e
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_2055a_reg.h
 @@ -0,0 +1,2062 @@
@@ -25477,6 +25500,7 @@ new file mode 100644
 +#endif  /* #ifndef  __AW_PID_2055A_REG_H__ */
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_2071_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_2071_reg.h
 new file mode 100644
+index 0000000..734bc2e
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_2071_reg.h
 @@ -0,0 +1,2066 @@
@@ -27548,6 +27572,7 @@ new file mode 100644
 +
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_2113_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_2113_reg.h
 new file mode 100644
+index 0000000..92f7287
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_2113_reg.h
 @@ -0,0 +1,2351 @@
@@ -29904,6 +29929,7 @@ new file mode 100644
 +#endif  /* #ifndef  __AW_PID_2113_REG_H__ */
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_pid_2308_reg.h b/sound/soc/codecs/aw882xx/aw882xx_pid_2308_reg.h
 new file mode 100644
+index 0000000..c89a0ff
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_pid_2308_reg.h
 @@ -0,0 +1,2397 @@
@@ -32306,6 +32332,7 @@ new file mode 100644
 +#endif  /* #ifndef  __AW_PID_2308_REG_H__ */
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_spin.c b/sound/soc/codecs/aw882xx/aw882xx_spin.c
 new file mode 100644
+index 0000000..59cd8a7
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_spin.c
 @@ -0,0 +1,247 @@
@@ -32558,6 +32585,7 @@ new file mode 100644
 +}
 diff --git a/sound/soc/codecs/aw882xx/aw882xx_spin.h b/sound/soc/codecs/aw882xx/aw882xx_spin.h
 new file mode 100644
+index 0000000..eb303e3
 --- /dev/null
 +++ b/sound/soc/codecs/aw882xx/aw882xx_spin.h
 @@ -0,0 +1,31 @@

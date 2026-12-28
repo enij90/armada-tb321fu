@@ -7,9 +7,11 @@ generic nt36xxx-spi driver (old 0801), which caps the SPI clock at 5 MHz while t
 panel runs at 9.6 MHz and never probes on this tablet.
 
 diff -ruN a/drivers/input/touchscreen/Kconfig b/drivers/input/touchscreen/Kconfig
---- a/drivers/input/touchscreen/Kconfig	2026-09-29 12:21:54.113832996 +0200
-+++ b/drivers/input/touchscreen/Kconfig	2026-09-29 12:21:56.640173438 +0200
-@@ -731,6 +731,8 @@
+diff --git a/drivers/input/touchscreen/Kconfig b/drivers/input/touchscreen/Kconfig
+index 16fa8c2..29e8556 100644
+--- a/drivers/input/touchscreen/Kconfig
++++ b/drivers/input/touchscreen/Kconfig
+@@ -731,6 +731,8 @@ config TOUCHSCREEN_NOVATEK_NVT_TS
  	  To compile this driver as a module, choose M here: the
  	  module will be called novatek-nvt-ts.
  
@@ -18,17 +20,20 @@ diff -ruN a/drivers/input/touchscreen/Kconfig b/drivers/input/touchscreen/Kconfi
  config TOUCHSCREEN_IMAGIS
  	tristate "Imagis touchscreen support"
  	depends on I2C
-diff -ruN a/drivers/input/touchscreen/Makefile b/drivers/input/touchscreen/Makefile
---- a/drivers/input/touchscreen/Makefile	2026-09-29 12:21:54.113926049 +0200
-+++ b/drivers/input/touchscreen/Makefile	2026-09-29 12:21:56.640331293 +0200
-@@ -123,3 +123,4 @@
+diff --git a/drivers/input/touchscreen/Makefile b/drivers/input/touchscreen/Makefile
+index e85ab74..cd70f0d 100644
+--- a/drivers/input/touchscreen/Makefile
++++ b/drivers/input/touchscreen/Makefile
+@@ -124,3 +124,4 @@ obj-$(CONFIG_TOUCHSCREEN_IQS5XX)	+= iqs5xx.o
  obj-$(CONFIG_TOUCHSCREEN_IQS7211)	+= iqs7211.o
  obj-$(CONFIG_TOUCHSCREEN_ZINITIX)	+= zinitix.o
  obj-$(CONFIG_TOUCHSCREEN_HIMAX_HX83112B)	+= himax_hx83112b.o
 +obj-$(CONFIG_TOUCHSCREEN_NT36523_SPI)	+= nt36523/
-diff -ruN a/drivers/input/touchscreen/nt36523/Kconfig b/drivers/input/touchscreen/nt36523/Kconfig
---- a/drivers/input/touchscreen/nt36523/Kconfig	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/input/touchscreen/nt36523/Kconfig	2026-09-29 12:21:56.182718660 +0200
+diff --git a/drivers/input/touchscreen/nt36523/Kconfig b/drivers/input/touchscreen/nt36523/Kconfig
+new file mode 100644
+index 0000000..5f4ef5a
+--- /dev/null
++++ b/drivers/input/touchscreen/nt36523/Kconfig
 @@ -0,0 +1,11 @@
 +#
 +# Novatek NT36523 touchscreen driver configuration
@@ -41,9 +46,11 @@ diff -ruN a/drivers/input/touchscreen/nt36523/Kconfig b/drivers/input/touchscree
 +	  to your system by SPI bus.
 +
 +	  If unsure, say N.
-diff -ruN a/drivers/input/touchscreen/nt36523/Makefile b/drivers/input/touchscreen/nt36523/Makefile
---- a/drivers/input/touchscreen/nt36523/Makefile	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/input/touchscreen/nt36523/Makefile	2026-09-29 12:21:56.334718656 +0200
+diff --git a/drivers/input/touchscreen/nt36523/Makefile b/drivers/input/touchscreen/nt36523/Makefile
+new file mode 100644
+index 0000000..d16afc8
+--- /dev/null
++++ b/drivers/input/touchscreen/nt36523/Makefile
 @@ -0,0 +1,8 @@
 +#
 +# Makefile for the Novatek NT36523 touchscreen driver.
@@ -53,9 +60,11 @@ diff -ruN a/drivers/input/touchscreen/nt36523/Makefile b/drivers/input/touchscre
 +obj-$(CONFIG_TOUCHSCREEN_NT36523_SPI) += nt36523_ts.o
 +nt36523_ts-y := nt36xxx.o \
 +	nt36xxx_fw_update.o
-diff -ruN a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
---- a/drivers/input/touchscreen/nt36523/nt36xxx.c	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/input/touchscreen/nt36523/nt36xxx.c	2026-09-29 12:21:56.350718652 +0200
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+new file mode 100644
+index 0000000..a92c6ac
+--- /dev/null
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
 @@ -0,0 +1,2040 @@
 +/*
 + * Copyright (C) 2010 - 2018 Novatek, Inc.
@@ -2097,9 +2106,11 @@ diff -ruN a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscr
 +
 +MODULE_DESCRIPTION("Novatek Touchscreen Driver");
 +MODULE_LICENSE("GPL");
-diff -ruN a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscreen/nt36523/nt36xxx.h
---- a/drivers/input/touchscreen/nt36523/nt36xxx.h	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/input/touchscreen/nt36523/nt36xxx.h	2026-09-29 12:21:56.462718638 +0200
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscreen/nt36523/nt36xxx.h
+new file mode 100644
+index 0000000..3ad7d47
+--- /dev/null
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.h
 @@ -0,0 +1,255 @@
 +/*
 + * Copyright (C) 2010 - 2018 Novatek, Inc.
@@ -2356,9 +2367,11 @@ diff -ruN a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscr
 +#endif /* #if NVT_TOUCH_ESD_PROTECT */
 +
 +#endif /* _LINUX_NVT_TOUCH_H */
-diff -ruN a/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c b/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c
---- a/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c	2026-09-29 12:21:56.562718637 +0200
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c b/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c
+new file mode 100644
+index 0000000..9c11c4d
+--- /dev/null
++++ b/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c
 @@ -0,0 +1,841 @@
 +/*
 + * Copyright (C) 2010 - 2018 Novatek, Inc.
@@ -3201,9 +3214,11 @@ diff -ruN a/drivers/input/touchscreen/nt36523/nt36xxx_fw_update.c b/drivers/inpu
 +	return ret;
 +}
 +#endif /* BOOT_UPDATE_FIRMWARE */
-diff -ruN a/drivers/input/touchscreen/nt36523/nt36xxx_mem_map.h b/drivers/input/touchscreen/nt36523/nt36xxx_mem_map.h
---- a/drivers/input/touchscreen/nt36523/nt36xxx_mem_map.h	1970-01-01 01:00:00.000000000 +0100
-+++ b/drivers/input/touchscreen/nt36523/nt36xxx_mem_map.h	2026-09-29 12:21:56.626718636 +0200
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx_mem_map.h b/drivers/input/touchscreen/nt36523/nt36xxx_mem_map.h
+new file mode 100644
+index 0000000..b5ef884
+--- /dev/null
++++ b/drivers/input/touchscreen/nt36523/nt36xxx_mem_map.h
 @@ -0,0 +1,390 @@
 +/*
 + * Copyright (C) 2010 - 2018 Novatek, Inc.

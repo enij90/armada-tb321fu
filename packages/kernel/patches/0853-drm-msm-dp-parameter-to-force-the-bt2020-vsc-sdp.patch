@@ -7,9 +7,11 @@ never signalled. msm.dp_vsc_force=1 sends the VSC SDP anyway, for
 testing; it takes effect at the next modeset.
 
 ---
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index 8370383..15d7a21 100644
 --- a/drivers/gpu/drm/msm/dp/dp_panel.c
 +++ b/drivers/gpu/drm/msm/dp/dp_panel.c
-@@ -32,6 +32,15 @@
+@@ -32,6 +32,15 @@ static int dp_dsc = 1;
  module_param(dp_dsc, int, 0644);
  MODULE_PARM_DESC(dp_dsc, "DSC on DisplayPort: 0 off, 1 below 8 bpc (default), 2 below the monitor's bpc, 3 always");
  
@@ -25,7 +27,7 @@ testing; it takes effect at the next modeset.
  #define MSM_DP_DSC_BPP		8	/* compressed bits per pixel, as downstream */
  #define MSM_DP_DSC_BE_IN_LANE	10	/* SST */
  #define MSM_DP_PPS_WORDS	(88 / 4)	/* DSC_1_1_PPS_PARAMETER_SET_ELEMENTS */
-@@ -1056,8 +1065,12 @@
+@@ -1109,8 +1118,12 @@ int msm_dp_panel_timing_cfg(struct msm_dp_panel *msm_dp_panel, bool wide_bus_en)
  
  	if (msm_dp_panel->msm_dp_mode.out_fmt_is_yuv_420)
  		msm_dp_panel_setup_vsc_sdp_yuv_420(msm_dp_panel);

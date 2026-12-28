@@ -19,24 +19,8 @@ same Generic2 registers, without its eDP, PSR, video-test, max bpc and
 link-state rework. Output depth stays the EDID/bandwidth choice.
 
 ---
---- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
-+++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-@@ -2560,6 +2560,7 @@
- 	phy = ctrl->phy;
- 
- 	msm_dp_panel_disable_vsc_sdp(ctrl->panel);
-+	msm_dp_panel_disable_hdr_sdp(ctrl->panel);
- 
- 	/* set dongle to D3 (power off) mode */
- 	msm_dp_link_psm_config(ctrl->link, &ctrl->panel->link_info, true);
-@@ -2590,6 +2591,7 @@
- 	phy = ctrl->phy;
- 
- 	msm_dp_panel_disable_vsc_sdp(ctrl->panel);
-+	msm_dp_panel_disable_hdr_sdp(ctrl->panel);
- 
- 	msm_dp_ctrl_mainlink_disable(ctrl);
- 
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 68c545a..b4bd4f5 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
 @@ -14,6 +14,7 @@
@@ -45,9 +29,9 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  #include <drm/display/drm_hdmi_audio_helper.h>
 +#include <drm/drm_atomic.h>
  #include <drm/drm_edid.h>
+ #include <drm/drm_panel.h>
  
- #include "msm_drv.h"
-@@ -27,6 +28,7 @@
+@@ -28,6 +29,7 @@
  #include "dp_drm.h"
  #include "dp_audio.h"
  #include "dp_debug.h"
@@ -55,7 +39,15 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  
  static bool psr_enabled = false;
  module_param(psr_enabled, bool, 0);
-@@ -1348,6 +1350,35 @@
+@@ -731,6 +733,7 @@ static int msm_dp_display_disable(struct msm_dp_display_private *dp,
+ 		return 0;
+ 
+ 	msm_dp_panel_disable_vsc_sdp(msm_dp_panel);
++	msm_dp_panel_disable_hdr_sdp(msm_dp_panel);
+ 
+ 	msm_dp_ctrl_off_pixel_clk(dp->ctrl, msm_dp_panel->stream_id);
+ 
+@@ -1452,6 +1455,35 @@ int msm_dp_modeset_init(struct msm_dp *msm_dp_display, struct drm_device *dev,
  	return 0;
  }
  
@@ -85,21 +77,22 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
 +		panel->hdr_enabled = !!conn_state->hdr_output_metadata;
 +
 +	drm_dbg_dp(dp->drm_dev, "hdr=%d bt2020=%d bpp=%u\n", panel->hdr_enabled,
-+		   panel->bt2020, dp->msm_dp_mode.bpp);
++		   panel->bt2020, panel->msm_dp_mode.bpp);
 +}
 +
- void msm_dp_bridge_atomic_enable(struct drm_bridge *drm_bridge,
- 				 struct drm_atomic_commit *state)
+ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
+ 				      struct drm_atomic_commit *state)
  {
-@@ -1374,6 +1405,8 @@
- 	if (msm_dp_display->link->sink_count == 0)
- 		return;
+@@ -1472,6 +1504,7 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
+ 	 * be programmed here, in .atomic_pre_enable().
+ 	 */
+ 	msm_dp_display_set_mode(msm_dp_display, &crtc_state->adjusted_mode, dp->panel);
++	msm_dp_display_set_hdr(dp, msm_dp_display->bridge, state);
+ }
  
-+	msm_dp_display_set_hdr(msm_dp_display, drm_bridge, state);
-+
- 	rc = msm_dp_display_set_mode(dp, &msm_dp_display->msm_dp_mode);
- 	if (rc) {
- 		DRM_ERROR("Failed to perform a mode set, rc=%d\n", rc);
+ void msm_dp_display_atomic_enable(struct msm_dp *msm_dp_display,
+diff --git a/drivers/gpu/drm/msm/dp/dp_drm.c b/drivers/gpu/drm/msm/dp/dp_drm.c
+index c1e4147..c8fb32b 100644
 --- a/drivers/gpu/drm/msm/dp/dp_drm.c
 +++ b/drivers/gpu/drm/msm/dp/dp_drm.c
 @@ -7,6 +7,7 @@
@@ -118,8 +111,8 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  
  /**
   * msm_dp_bridge_get_modes - callback to add drm modes via drm_mode_probed_add()
-@@ -49,10 +51,40 @@
- 	msm_dp_display_debugfs_init(dp, root, false);
+@@ -95,10 +97,40 @@ static enum drm_mode_status msm_dp_bridge_mode_valid(struct drm_bridge *drm_brid
+ 	return msm_dp_display_mode_valid(dp, info, mode);
  }
  
 +/*
@@ -154,12 +147,12 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  static const struct drm_bridge_funcs msm_dp_bridge_ops = {
  	.atomic_duplicate_state = drm_atomic_helper_bridge_duplicate_state,
  	.atomic_destroy_state   = drm_atomic_helper_bridge_destroy_state,
- 	.atomic_reset           = drm_atomic_helper_bridge_reset,
+ 	.atomic_create_state           = drm_atomic_helper_bridge_create_state,
 +	.atomic_check           = msm_dp_bridge_atomic_check,
+ 	.atomic_pre_enable      = msm_dp_bridge_atomic_pre_enable,
  	.atomic_enable          = msm_dp_bridge_atomic_enable,
  	.atomic_disable         = msm_dp_bridge_atomic_disable,
- 	.atomic_post_disable    = msm_dp_bridge_atomic_post_disable,
-@@ -322,8 +354,13 @@
+@@ -368,8 +400,13 @@ struct drm_connector *msm_dp_drm_connector_init(struct msm_dp *msm_dp_display,
  	if (IS_ERR(connector))
  		return connector;
  
@@ -174,9 +167,11 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  
  	return connector;
  }
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.c b/drivers/gpu/drm/msm/dp/dp_panel.c
+index 7f89532..fe5abe9 100644
 --- a/drivers/gpu/drm/msm/dp/dp_panel.c
 +++ b/drivers/gpu/drm/msm/dp/dp_panel.c
-@@ -569,6 +569,77 @@
+@@ -621,6 +621,77 @@ void msm_dp_panel_disable_vsc_sdp(struct msm_dp_panel *msm_dp_panel)
  	msm_dp_panel_update_sdp(panel);
  }
  
@@ -254,7 +249,7 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  static int msm_dp_panel_setup_vsc_sdp_yuv_420(struct msm_dp_panel *msm_dp_panel)
  {
  	struct msm_dp_display_mode *msm_dp_mode;
-@@ -683,6 +754,13 @@
+@@ -735,6 +806,13 @@ int msm_dp_panel_timing_cfg(struct msm_dp_panel *msm_dp_panel, bool wide_bus_en)
  
  	if (msm_dp_panel->msm_dp_mode.out_fmt_is_yuv_420)
  		msm_dp_panel_setup_vsc_sdp_yuv_420(msm_dp_panel);
@@ -268,9 +263,11 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  
  	panel->panel_on = true;
  
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index dc046fe..27225ae 100644
 --- a/drivers/gpu/drm/msm/dp/dp_panel.h
 +++ b/drivers/gpu/drm/msm/dp/dp_panel.h
-@@ -39,6 +39,11 @@
+@@ -47,6 +47,11 @@ struct msm_dp_panel {
  	struct msm_dp_panel_psr psr_cap;
  	bool video_test;
  	bool vsc_sdp_supported;
@@ -281,8 +278,8 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
 +	struct dp_sdp hdr_sdp;
  	u32 hw_revision;
  
- 	u32 max_bw_code;
-@@ -62,6 +67,7 @@
+ 	enum msm_dp_stream_id stream_id;
+@@ -71,6 +76,7 @@ void msm_dp_panel_clear_dsc_dto(struct msm_dp_panel *msm_dp_panel);
  
  void msm_dp_panel_enable_vsc_sdp(struct msm_dp_panel *msm_dp_panel, struct dp_sdp *vsc_sdp);
  void msm_dp_panel_disable_vsc_sdp(struct msm_dp_panel *msm_dp_panel);
@@ -290,9 +287,11 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  
  /**
   * is_link_rate_valid() - validates the link rate
+diff --git a/drivers/gpu/drm/msm/dp/dp_reg.h b/drivers/gpu/drm/msm/dp/dp_reg.h
+index 265da58..8291a03 100644
 --- a/drivers/gpu/drm/msm/dp/dp_reg.h
 +++ b/drivers/gpu/drm/msm/dp/dp_reg.h
-@@ -231,10 +231,12 @@
+@@ -233,10 +233,12 @@
  
  #define MMSS_DP_SDP_CFG				(0x00000228)
  #define GEN0_SDP_EN				(0x00020000)
@@ -305,7 +304,7 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  
  #define MMSS_DP_AUDIO_STREAM_0			(0x00000240)
  #define MMSS_DP_AUDIO_STREAM_1			(0x00000244)
-@@ -289,6 +291,8 @@
+@@ -291,6 +293,8 @@
  #define MMSS_DP_GENERIC1_8			(0x00000348)
  #define MMSS_DP_GENERIC1_9			(0x0000034C)
  
@@ -314,6 +313,8 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  #define MMSS_DP_VSCEXT_0			(0x000002D0)
  #define MMSS_DP_VSCEXT_1			(0x000002D4)
  #define MMSS_DP_VSCEXT_2			(0x000002D8)
+diff --git a/drivers/gpu/drm/msm/dp/dp_utils.c b/drivers/gpu/drm/msm/dp/dp_utils.c
+index 4a5ebb0..48d10ee 100644
 --- a/drivers/gpu/drm/msm/dp/dp_utils.c
 +++ b/drivers/gpu/drm/msm/dp/dp_utils.c
 @@ -3,8 +3,12 @@
@@ -329,7 +330,7 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
  #include "dp_utils.h"
  
  #define DP_SDP_HEADER_SIZE		8
-@@ -86,3 +90,57 @@
+@@ -86,3 +90,57 @@ void msm_dp_utils_pack_sdp_header(struct dp_sdp_header *sdp_header, u32 header_b
  		FIELD_PREP(HEADER_3_MASK, sdp_header->HB3) |
  		FIELD_PREP(PARITY_3_MASK, msm_dp_utils_calculate_parity(sdp_header->HB3));
  }
@@ -387,9 +388,11 @@ link-state rework. Output depth stays the EDID/bandwidth choice.
 +
 +	return 0;
 +}
+diff --git a/drivers/gpu/drm/msm/dp/dp_utils.h b/drivers/gpu/drm/msm/dp/dp_utils.h
+index 2e4f98a..fd9a976 100644
 --- a/drivers/gpu/drm/msm/dp/dp_utils.h
 +++ b/drivers/gpu/drm/msm/dp/dp_utils.h
-@@ -33,4 +33,8 @@
+@@ -33,4 +33,8 @@ u8 msm_dp_utils_get_g1_value(u8 data);
  u8 msm_dp_utils_calculate_parity(u32 data);
  void msm_dp_utils_pack_sdp_header(struct dp_sdp_header *sdp_header, u32 header_buff[2]);
  

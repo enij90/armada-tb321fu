@@ -51,7 +51,7 @@ jobs:
         run: |
           sudo docker run --rm --privileged -v /dev:/dev -v "$PWD:/w" -w /w \
             -e IMAGE="$IMAGE" -e TEMPLATE_RELEASE="$TEMPLATE_RELEASE" -e COMPARE_RELEASE="$COMPARE_RELEASE" \
-            registry.fedoraproject.org/fedora:44 bash tb321fu/ci-release-images.sh
+            registry.fedoraproject.org/fedora:45 bash tb321fu/ci-release-images.sh
 
       - name: Create draft release
         if: inputs.tag != 'none'

@@ -1,11 +1,11 @@
 diff --git a/drivers/gpu/drm/panel/Kconfig b/drivers/gpu/drm/panel/Kconfig
-index 3eac4d0..959b60a 100644
+index d89d626..337b255 100644
 --- a/drivers/gpu/drm/panel/Kconfig
 +++ b/drivers/gpu/drm/panel/Kconfig
-@@ -622,6 +622,19 @@ config DRM_PANEL_NOVATEK_NT36523
- 	  around the Novatek NT36523 display controller, such as some
- 	  Boe panels used in Xiaomi Mi Pad 5 and 5 Pro tablets.
-
+@@ -793,6 +793,19 @@ config DRM_PANEL_NOVATEK_NT36536
+ 	  display panels, such as the one found in the LENOVO Legion Y700
+ 	  Gen4.
+ 
 +config DRM_PANEL_NOVATEK_NT36523_KIRBY
 +	tristate "Novatek NT36523 DSC panel for Lenovo Legion Tab (kirby)"
 +	depends on OF
@@ -23,19 +23,20 @@ index 3eac4d0..959b60a 100644
  	tristate "Novatek NT36672A DSI panel"
  	depends on GPIOLIB
 diff --git a/drivers/gpu/drm/panel/Makefile b/drivers/gpu/drm/panel/Makefile
-index c2c5cf8..561107d 100644
+index 4f6461e..5bee0be 100644
 --- a/drivers/gpu/drm/panel/Makefile
 +++ b/drivers/gpu/drm/panel/Makefile
-@@ -60,6 +60,7 @@ obj-$(CONFIG_DRM_PANEL_NOVATEK_NT35532) += panel-novatek-nt35532.o
- obj-$(CONFIG_DRM_PANEL_NOVATEK_NT35560) += panel-novatek-nt35560.o
- obj-$(CONFIG_DRM_PANEL_NOVATEK_NT35950) += panel-novatek-nt35950.o
+@@ -75,6 +75,7 @@ obj-$(CONFIG_DRM_PANEL_NOVATEK_NT35950) += panel-novatek-nt35950.o
  obj-$(CONFIG_DRM_PANEL_NOVATEK_NT36523) += panel-novatek-nt36523.o
+ obj-$(CONFIG_DRM_PANEL_NOVATEK_NT36532) += panel-novatek-nt36532.o
+ obj-$(CONFIG_DRM_PANEL_NOVATEK_NT36536) += panel-novatek-nt36536.o
 +obj-$(CONFIG_DRM_PANEL_NOVATEK_NT36523_KIRBY) += panel-novatek-nt36523-kirby.o
  obj-$(CONFIG_DRM_PANEL_NOVATEK_NT36672A) += panel-novatek-nt36672a.o
  obj-$(CONFIG_DRM_PANEL_NOVATEK_NT36672E) += panel-novatek-nt36672e.o
  obj-$(CONFIG_DRM_PANEL_NOVATEK_NT37700F) += panel-novatek-nt37700f.o
 diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36523-kirby.c b/drivers/gpu/drm/panel/panel-novatek-nt36523-kirby.c
 new file mode 100644
+index 0000000..b29cbfb
 --- /dev/null
 +++ b/drivers/gpu/drm/panel/panel-novatek-nt36523-kirby.c
 @@ -0,0 +1,375 @@

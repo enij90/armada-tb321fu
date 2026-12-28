@@ -13,8 +13,10 @@ reference boards. Use it as the C1 orientation line, sharing the
 descriptor already taken as the secondary audio detect line.
 
 ---
---- a/drivers/usb/typec/ucsi/ucsi_glink.c	2026-11-07 08:47:42.491155025 +0100
-+++ b/drivers/usb/typec/ucsi/ucsi_glink.c	2026-11-07 08:47:42.491267684 +0100
+diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
+index 5b421bb..b1b10f3 100644
+--- a/drivers/usb/typec/ucsi/ucsi_glink.c
++++ b/drivers/usb/typec/ucsi/ucsi_glink.c
 @@ -5,6 +5,7 @@
   */
  #include <linux/auxiliary_bus.h>
@@ -23,7 +25,7 @@ descriptor already taken as the secondary audio detect line.
  #include <linux/mutex.h>
  #include <linux/of_device.h>
  #include <linux/property.h>
-@@ -629,6 +630,17 @@
+@@ -633,6 +634,17 @@ static int pmic_glink_ucsi_probe(struct auxiliary_device *adev,
  		ucsi->port_orientation[port] = desc;
  	}
  

@@ -8,10 +8,27 @@ locked with no DSC or FEC errors. Pick the input bpc within the port's
 TMDS clock and max bpc.
 
 ---
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index e89c296..c590513 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -750,11 +750,35 @@
- 	return MODE_OK;
+@@ -299,6 +299,14 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 			return -ETIMEDOUT;
+ 	}
+ 
++	/* The EDID is not kept: take the converter's TMDS limits now */
++	dp->panel->ds_max_bpc =
++		drm_dp_downstream_max_bpc(dp->panel->dpcd, dp->panel->downstream_ports,
++					  drm_edid);
++	dp->panel->ds_max_tmds_khz =
++		drm_dp_downstream_max_tmds_clock(dp->panel->dpcd, dp->panel->downstream_ports,
++						 drm_edid);
++
+ 	msm_dp_link_process_request(dp->link);
+ 
+ 	if (!dp->msm_dp_display.is_edp)
+@@ -611,11 +619,31 @@ static int msm_dp_init_sub_modules(struct msm_dp_display_private *dp)
+ 	return rc;
  }
  
 -static u32 msm_dp_display_max_bpp(struct msm_dp *dp)
@@ -29,27 +46,32 @@ TMDS clock and max bpc.
 +		container_of(dp, struct msm_dp_display_private, msm_dp_display);
 +	struct msm_dp_panel *panel = msm_dp_display->panel;
 +	u32 bpc = dp->connector->display_info.bpc ?: 8;
-+	int tmds, max_bpc;
 +
 +	if (!drm_dp_is_branch(panel->dpcd))
 +		return bpc * 3;
 +
-+	max_bpc = drm_dp_downstream_max_bpc(panel->dpcd, panel->downstream_ports,
-+					    panel->drm_edid);
-+	if (max_bpc > 0 && bpc > max_bpc)
-+		bpc = max_bpc;
++	if (panel->ds_max_bpc > 0 && bpc > panel->ds_max_bpc)
++		bpc = panel->ds_max_bpc;
 +
-+	tmds = drm_dp_downstream_max_tmds_clock(panel->dpcd, panel->downstream_ports,
-+						panel->drm_edid);
-+	while (tmds > 0 && bpc > 8 && (u64)mode->clock * bpc > (u64)tmds * 8)
++	while (panel->ds_max_tmds_khz > 0 && bpc > 8 &&
++	       (u64)mode->clock * bpc > (u64)panel->ds_max_tmds_khz * 8)
 +		bpc -= 2;
  
 -	return bpp ? bpp : 24;
 +	return bpc * 3;
  }
  
- /**
-@@ -780,7 +804,7 @@
+ static int msm_dp_display_set_mode(struct msm_dp *msm_dp_display,
+@@ -635,7 +663,7 @@ static int msm_dp_display_set_mode(struct msm_dp *msm_dp_display,
+ 	/* Same choice as msm_dp_mode_uses_dsc() made for the DPU topology */
+ 	msm_dp_panel->msm_dp_mode.dsc_en = !msm_dp_display->is_edp &&
+ 		msm_dp_panel_dsc_compute(msm_dp_panel, adjusted_mode,
+-					 msm_dp_display_max_bpp(msm_dp_display),
++					 msm_dp_display_max_bpp(msm_dp_display, adjusted_mode),
+ 					 dp->wide_bus_supported,
+ 					 &msm_dp_panel->msm_dp_mode.dsc);
+ 	if (msm_dp_panel->msm_dp_mode.dsc_en)
+@@ -869,7 +897,7 @@ bool msm_dp_mode_uses_dsc(struct msm_dp *dp, const struct drm_display_mode *mode
  		return false;
  
  	ret = msm_dp_panel_dsc_compute(msm_dp_display->panel, mode,
@@ -58,12 +80,17 @@ TMDS clock and max bpc.
  				       msm_dp_display->wide_bus_supported, dsc);
  	kfree(dsc);
  
-@@ -1628,7 +1652,7 @@
- 	/* Same choice as msm_dp_mode_uses_dsc() made for the DPU topology */
- 	msm_dp_display->msm_dp_mode.dsc_en = !dp->is_edp &&
- 		msm_dp_panel_dsc_compute(msm_dp_panel, adjusted_mode,
--					 msm_dp_display_max_bpp(dp),
-+					 msm_dp_display_max_bpp(dp, adjusted_mode),
- 					 msm_dp_display->ctrl->wide_bus_en,
- 					 &msm_dp_display->msm_dp_mode.dsc);
- 	if (msm_dp_display->msm_dp_mode.dsc_en)
+diff --git a/drivers/gpu/drm/msm/dp/dp_panel.h b/drivers/gpu/drm/msm/dp/dp_panel.h
+index e1a43ca..8dd9883 100644
+--- a/drivers/gpu/drm/msm/dp/dp_panel.h
++++ b/drivers/gpu/drm/msm/dp/dp_panel.h
+@@ -51,6 +51,9 @@ struct msm_dp_panel {
+ 	struct msm_dp_display_mode msm_dp_mode;
+ 	struct msm_dp_panel_psr psr_cap;
+ 	bool video_test;
++	/* Limits of a DP to HDMI converter, 0 when there are none */
++	int ds_max_bpc;
++	int ds_max_tmds_khz;
+ 	bool vsc_sdp_supported;
+ 
+ 	/* Sink DSC decoder (DPCD 0x60..0x6f) and FEC */

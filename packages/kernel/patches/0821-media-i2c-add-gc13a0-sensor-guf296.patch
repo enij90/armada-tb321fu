@@ -8,7 +8,7 @@ v7.1-rc7 test"). Other units carry an OmniVision OV13B10 in the same slot
 node to ov13b10.
 
 diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
-index 5d173e0ec..1994212ca 100644
+index 11c3025..db86ab6 100644
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
 @@ -100,6 +100,16 @@ config VIDEO_GC08A3
@@ -29,7 +29,7 @@ index 5d173e0ec..1994212ca 100644
  	select V4L2_CCI_I2C
  	tristate "GalaxyCore GC2145 sensor support"
 diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
-index e45359efe..5fa56355d 100644
+index 59e31af..a68ac41 100644
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
 @@ -41,6 +41,7 @@ obj-$(CONFIG_VIDEO_GC0308) += gc0308.o
@@ -42,7 +42,7 @@ index e45359efe..5fa56355d 100644
  obj-$(CONFIG_VIDEO_HI846) += hi846.o
 diff --git a/drivers/media/i2c/gc13a0-y700-regs.h b/drivers/media/i2c/gc13a0-y700-regs.h
 new file mode 100644
-index 000000000..449189e67
+index 0000000..449189e
 --- /dev/null
 +++ b/drivers/media/i2c/gc13a0-y700-regs.h
 @@ -0,0 +1,511 @@
@@ -559,7 +559,7 @@ index 000000000..449189e67
 +};
 diff --git a/drivers/media/i2c/gc13a0.c b/drivers/media/i2c/gc13a0.c
 new file mode 100644
-index 000000000..6dda24004
+index 0000000..6dda240
 --- /dev/null
 +++ b/drivers/media/i2c/gc13a0.c
 @@ -0,0 +1,884 @@

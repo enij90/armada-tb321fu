@@ -12,9 +12,11 @@ YCbCr output is requested. Decided from the connector state, since the
 DPU asks at encoder enable, before the bridge programs the packets.
 
 ---
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index 6014728..5fe7b6f 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -1397,9 +1397,24 @@
+@@ -1537,9 +1537,24 @@ bool msm_dp_needs_periph_flush(const struct msm_dp *msm_dp_display,
  	const struct msm_dp_display_private *dp =
  		container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
  
@@ -23,9 +25,9 @@ DPU asks at encoder enable, before the bridge programs the packets.
 +
  	/* The PPS SDP of DSC goes out with the peripheral flush too */
 -	return drm_mode_is_420_only(&msm_dp_display->connector->display_info, mode) ||
--	       dp->msm_dp_mode.dsc_en;
+-	       dp->panel->msm_dp_mode.dsc_en;
 +	if (drm_mode_is_420_only(&msm_dp_display->connector->display_info, mode) ||
-+	    dp->msm_dp_mode.dsc_en)
++	    dp->panel->msm_dp_mode.dsc_en)
 +		return true;
 +
 +	/*

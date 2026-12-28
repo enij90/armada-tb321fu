@@ -9,11 +9,13 @@ SEC_TDM_RX_0 never get a bit clock (no_clks=1, start failed). GUF's TDM startup 
 chained in front of Armada's MI2S/SoundWire BE startup.
 
 diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.c
---- a/sound/soc/qcom/qdsp6/audioreach.c	2026-09-29 22:06:36.098891571 +0200
-+++ b/sound/soc/qcom/qdsp6/audioreach.c	2026-09-29 22:06:36.489835331 +0200
-@@ -153,6 +153,20 @@
+diff --git a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.c
+index 1bec836..3928aaa 100644
+--- a/sound/soc/qcom/qdsp6/audioreach.c
++++ b/sound/soc/qcom/qdsp6/audioreach.c
+@@ -160,6 +160,20 @@ struct apm_audio_if_module_intf_cfg {
  
- #define APM_I2S_INTF_CFG_PSIZE ALIGN(sizeof(struct apm_i2s_module_intf_cfg), 8)
+ #define APM_AUDIO_IF_INTF_CFG_PSIZE ALIGN(sizeof(struct apm_audio_if_module_intf_cfg), 8)
  
 +struct apm_tdm_module_intf_cfg {
 +	struct apm_module_param_data param_data;
@@ -32,9 +34,9 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  struct apm_module_hw_ep_mf_cfg {
  	struct apm_module_param_data param_data;
  	struct param_id_hw_ep_mf mf;
-@@ -169,6 +183,14 @@
+@@ -183,6 +197,14 @@ struct apm_module_hw_ep_frame_duration_cfg {
  
- #define APM_FS_CFG_PSIZE ALIGN(sizeof(struct apm_module_frame_size_factor_cfg), 8)
+ #define APM_HW_EP_FRAME_DURATION_PSIZE ALIGN(sizeof(struct apm_module_hw_ep_frame_duration_cfg), 8)
  
 +struct apm_module_hw_intf_clk_cfg {
 +	struct apm_module_param_data param_data;
@@ -47,7 +49,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  struct apm_module_hw_ep_power_mode_cfg {
  	struct apm_module_param_data param_data;
  	struct param_id_hw_ep_power_mode_cfg power_mode;
-@@ -305,6 +327,22 @@
+@@ -319,6 +341,22 @@ void audioreach_set_default_channel_mapping(u8 *ch_map, int num_channels)
  		ch_map[1] =  PCM_CHANNEL_FR;
  		ch_map[2] =  PCM_CHANNEL_LS;
  		ch_map[3] =  PCM_CHANNEL_RS;
@@ -70,7 +72,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  	}
  }
  EXPORT_SYMBOL_GPL(audioreach_set_default_channel_mapping);
-@@ -853,6 +891,7 @@
+@@ -869,6 +907,7 @@ static int audioreach_mfc_set_media_format(struct q6apm_graph *graph,
  	struct apm_module_param_data *param_data;
  	struct param_id_mfc_media_format *media_format;
  	uint32_t num_channels = cfg->num_channels;
@@ -78,7 +80,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  	int payload_size = APM_MFC_CFG_PSIZE(media_format, num_channels) +
  				APM_MODULE_PARAM_DATA_SIZE;
  	int i, j;
-@@ -873,8 +912,8 @@
+@@ -889,8 +928,8 @@ static int audioreach_mfc_set_media_format(struct q6apm_graph *graph,
  	media_format = p;
  
  	media_format->sample_rate = cfg->sample_rate;
@@ -89,7 +91,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  	/* Convert the physical mapping to a logical mapping of the channels */
  	for (i = 0, j = 0; i < AR_PCM_MAX_NUM_CHANNEL && j < cfg->num_channels; i++) {
  		if (!cfg->channel_map[i])
-@@ -997,70 +1036,368 @@
+@@ -1015,46 +1054,210 @@ static int audioreach_i2s_set_media_format(struct q6apm_graph *graph,
  					   const struct audioreach_module *module,
  					   const struct audioreach_module_config *cfg)
  {
@@ -101,6 +103,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  	int ep_sz = APM_HW_EP_CFG_PSIZE;
  	int fs_sz = APM_FS_CFG_PSIZE;
 -	int size = ic_sz + ep_sz + fs_sz;
+-	void *p;
 +	int clk_sz = APM_HW_INTF_CLK_CFG_PSIZE;
 +	u32 frame_size_factor = cfg->frame_size_factor ?:
 +				module->frame_size_factor ?: 1;
@@ -112,7 +115,10 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +	bool y700_graph40_i2s_sink =
 +		graph->id == 40 && module->module_id == MODULE_ID_I2S_SINK;
 +	int rc;
-+
+ 
+-	struct gpr_pkt *pkt __free(kfree) = audioreach_alloc_apm_cmd_pkt(size, APM_CMD_SET_CFG, 0);
+-	if (IS_ERR(pkt))
+-		return PTR_ERR(pkt);
 +	/*
 +	 * Y700 AW speakers: current graph40 accepts the historical
 +	 * lpaif=1, idx=0 addressing. Canonical lpaif=0, idx=1 was tested
@@ -124,7 +130,9 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +		y700_sd_line_idx = I2S_8CHS;
 +		y700_intf_ws_src = CONFIG_I2S_WS_SRC_INTERNAL;
 +	}
-+
+ 
+-	p = (void *)pkt + GPR_HDR_SIZE + APM_CMD_HDR_SIZE;
+-	intf_cfg = p;
 +	{
 +		struct apm_module_param_data *param_data;
 +		struct apm_i2s_module_intf_cfg *intf_cfg;
@@ -160,15 +168,33 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +			intf_cfg->cfg.ws_src = y700_ws_src;
 +			break;
 +		}
-+
+ 
+-	param_data = &intf_cfg->param_data;
+-	param_data->module_instance_id = module->instance_id;
+-	param_data->error_code = 0;
+-	param_data->param_id = PARAM_ID_I2S_INTF_CFG;
+-	param_data->param_size = ic_sz - APM_MODULE_PARAM_DATA_SIZE;
 +			if (y700_graph40_i2s_sink)
 +				intf_cfg->cfg.ws_src = y700_intf_ws_src;
-+
+ 
+-	intf_cfg->cfg.lpaif_type = module->hw_interface_type;
+-	intf_cfg->cfg.intf_idx = module->hw_interface_idx;
+-	intf_cfg->cfg.sd_line_idx = module->sd_line_idx;
 +			rc = q6apm_send_cmd_sync(graph->apm, pkt, 0);
 +			if (rc)
 +				return rc;
 +	}
-+
+ 
+-	switch (cfg->fmt & SND_SOC_DAIFMT_CLOCK_PROVIDER_MASK) {
+-	case SND_SOC_DAIFMT_BP_FP:
+-		intf_cfg->cfg.ws_src = CONFIG_I2S_WS_SRC_INTERNAL;
+-		break;
+-	case SND_SOC_DAIFMT_BC_FC:
+-		/* CPU is slave */
+-		intf_cfg->cfg.ws_src = CONFIG_I2S_WS_SRC_EXTERNAL;
+-		break;
+-	default:
+-		break;
 +	{
 +		struct apm_module_hw_ep_mf_cfg *hw_cfg;
 +		struct apm_module_param_data *param_data;
@@ -195,8 +221,9 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +			rc = q6apm_send_cmd_sync(graph->apm, pkt, 0);
 +			if (rc)
 +				return rc;
-+	}
-+
+ 	}
+ 
+-	p += ic_sz;
 +	if (1) {
 +		struct apm_module_hw_intf_clk_cfg *clk_cfg;
 +		struct apm_module_param_data *param_data;
@@ -294,28 +321,24 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +	struct apm_module_hw_ep_mf_cfg *hw_cfg;
 +	struct apm_module_param_data *param_data;
 +	int ep_sz = APM_HW_EP_CFG_PSIZE;
- 	void *p;
- 
--	struct gpr_pkt *pkt __free(kfree) = audioreach_alloc_apm_cmd_pkt(size, APM_CMD_SET_CFG, 0);
++	void *p;
++
 +	struct gpr_pkt *pkt __free(kfree) =
 +		audioreach_alloc_apm_cmd_pkt(ep_sz, APM_CMD_SET_CFG, 0);
- 	if (IS_ERR(pkt))
- 		return PTR_ERR(pkt);
- 
- 	p = (void *)pkt + GPR_HDR_SIZE + APM_CMD_HDR_SIZE;
--	intf_cfg = p;
-+	hw_cfg = p;
-+	param_data = &hw_cfg->param_data;
-+	param_data->module_instance_id = module->instance_id;
-+	param_data->error_code = 0;
-+	param_data->param_id = PARAM_ID_HW_EP_MF_CFG;
-+	param_data->param_size = ep_sz - APM_MODULE_PARAM_DATA_SIZE;
++	if (IS_ERR(pkt))
++		return PTR_ERR(pkt);
 +
-+	hw_cfg->mf.sample_rate = cfg->sample_rate;
-+	hw_cfg->mf.bit_width = cfg->bit_width;
-+	hw_cfg->mf.num_channels = cfg->num_channels;
-+	hw_cfg->mf.data_format = module->data_format;
++	p = (void *)pkt + GPR_HDR_SIZE + APM_CMD_HDR_SIZE;
+ 	hw_cfg = p;
+ 	param_data = &hw_cfg->param_data;
+ 	param_data->module_instance_id = module->instance_id;
+@@ -1067,14 +1270,56 @@ static int audioreach_i2s_set_media_format(struct q6apm_graph *graph,
+ 	hw_cfg->mf.num_channels = cfg->num_channels;
+ 	hw_cfg->mf.data_format = module->data_format;
  
+-	p += ep_sz;
+-	fs_cfg = p;
+-	param_data = &fs_cfg->param_data;
 +	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
 +}
 +
@@ -342,31 +365,26 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +
 +	p = (void *)pkt + GPR_HDR_SIZE + APM_CMD_HDR_SIZE;
 +	intf_cfg = p;
- 	param_data = &intf_cfg->param_data;
++	param_data = &intf_cfg->param_data;
  	param_data->module_instance_id = module->instance_id;
  	param_data->error_code = 0;
--	param_data->param_id = PARAM_ID_I2S_INTF_CFG;
+-	param_data->param_id = PARAM_ID_HW_EP_FRAME_SIZE_FACTOR;
+-	param_data->param_size = fs_sz - APM_MODULE_PARAM_DATA_SIZE;
+-	fs_cfg->frame_size_factor = 1;
 +	param_data->param_id = PARAM_ID_TDM_INTF_CFG;
- 	param_data->param_size = ic_sz - APM_MODULE_PARAM_DATA_SIZE;
- 
- 	intf_cfg->cfg.lpaif_type = module->hw_interface_type;
- 	intf_cfg->cfg.intf_idx = module->hw_interface_idx;
--	intf_cfg->cfg.sd_line_idx = module->sd_line_idx;
--
- 	switch (cfg->fmt & SND_SOC_DAIFMT_CLOCK_PROVIDER_MASK) {
--	case SND_SOC_DAIFMT_BP_FP:
--		intf_cfg->cfg.ws_src = CONFIG_I2S_WS_SRC_INTERNAL;
--		break;
- 	case SND_SOC_DAIFMT_BC_FC:
--		/* CPU is slave */
--		intf_cfg->cfg.ws_src = CONFIG_I2S_WS_SRC_EXTERNAL;
++	param_data->param_size = ic_sz - APM_MODULE_PARAM_DATA_SIZE;
++
++	intf_cfg->cfg.lpaif_type = module->hw_interface_type;
++	intf_cfg->cfg.intf_idx = module->hw_interface_idx;
++	switch (cfg->fmt & SND_SOC_DAIFMT_CLOCK_PROVIDER_MASK) {
++	case SND_SOC_DAIFMT_BC_FC:
 +		intf_cfg->cfg.sync_src = TDM_SYNC_SRC_EXTERNAL;
- 		break;
++		break;
 +	case SND_SOC_DAIFMT_BP_FP:
- 	default:
++	default:
 +		intf_cfg->cfg.sync_src = TDM_SYNC_SRC_INTERNAL;
- 		break;
- 	}
++		break;
++	}
 +	intf_cfg->cfg.ctrl_data_out_enable = TDM_CTRL_DATA_OE_ENABLE;
 +	intf_cfg->cfg.slot_mask = slot_mask;
 +	intf_cfg->cfg.nslots_per_frame = nslots;
@@ -375,12 +393,12 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +	intf_cfg->cfg.ctrl_invert_sync_pulse = TDM_SYNC_NORMAL;
 +	intf_cfg->cfg.ctrl_sync_data_delay = 0;
  
--	p += ic_sz;
--	hw_cfg = p;
--	param_data = &hw_cfg->param_data;
-+	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
-+}
-+
+ 	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
+ }
+@@ -1154,6 +1399,98 @@ static int audioreach_audio_if_set_media_format(struct q6apm_graph *graph,
+ 	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
+ }
+ 
 +static int audioreach_tdm_send_lane(struct q6apm_graph *graph,
 +				    const struct audioreach_module *module,
 +				    const struct audioreach_module_config *cfg)
@@ -399,24 +417,15 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +	p = (void *)pkt + GPR_HDR_SIZE + APM_CMD_HDR_SIZE;
 +	lane_cfg = p;
 +	param_data = &lane_cfg->param_data;
- 	param_data->module_instance_id = module->instance_id;
- 	param_data->error_code = 0;
--	param_data->param_id = PARAM_ID_HW_EP_MF_CFG;
--	param_data->param_size = ep_sz - APM_MODULE_PARAM_DATA_SIZE;
++	param_data->module_instance_id = module->instance_id;
++	param_data->error_code = 0;
 +	param_data->param_id = PARAM_ID_TDM_LANE_CFG;
 +	param_data->param_size = lane_sz - APM_MODULE_PARAM_DATA_SIZE;
 +	lane_cfg->cfg.lane_mask = lane_mask;
- 
--	hw_cfg->mf.sample_rate = cfg->sample_rate;
--	hw_cfg->mf.bit_width = cfg->bit_width;
--	hw_cfg->mf.num_channels = cfg->num_channels;
--	hw_cfg->mf.data_format = module->data_format;
++
 +	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
 +}
- 
--	p += ep_sz;
--	fs_cfg = p;
--	param_data = &fs_cfg->param_data;
++
 +static int audioreach_tdm_send_clk(struct q6apm_graph *graph,
 +				   const struct audioreach_module *module,
 +				   const struct audioreach_module_config *cfg)
@@ -442,11 +451,8 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +	p = (void *)pkt + GPR_HDR_SIZE + APM_CMD_HDR_SIZE;
 +	clk_cfg = p;
 +	param_data = &clk_cfg->param_data;
- 	param_data->module_instance_id = module->instance_id;
- 	param_data->error_code = 0;
--	param_data->param_id = PARAM_ID_HW_EP_FRAME_SIZE_FACTOR;
--	param_data->param_size = fs_sz - APM_MODULE_PARAM_DATA_SIZE;
--	fs_cfg->frame_size_factor = 1;
++	param_data->module_instance_id = module->instance_id;
++	param_data->error_code = 0;
 +	param_data->param_id = PARAM_ID_HW_INTF_CLK_CFG;
 +	param_data->param_size = clk_sz - APM_MODULE_PARAM_DATA_SIZE;
 +
@@ -454,10 +460,10 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
 +	clk_cfg->cfg.clock_freq = clock_freq;
 +	clk_cfg->cfg.clock_attri = CLOCK_ATTRIBUTE_COUPLE_NO;
 +	clk_cfg->cfg.clock_root = CLOCK_ROOT_DEFAULT;
- 
- 	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
- }
- 
++
++	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
++}
++
 +static int audioreach_tdm_set_media_format(struct q6apm_graph *graph,
 +					   const struct audioreach_module *module,
 +					   const struct audioreach_module_config *cfg)
@@ -488,7 +494,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  static int audioreach_logging_set_media_format(struct q6apm_graph *graph,
  					       const struct audioreach_module *module)
  {
-@@ -1413,6 +1750,10 @@
+@@ -1512,6 +1849,10 @@ int audioreach_set_media_format(struct q6apm_graph *graph,
  	case MODULE_ID_I2S_SINK:
  		rc = audioreach_i2s_set_media_format(graph, module, cfg);
  		break;
@@ -499,10 +505,11 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.c b/sound/soc/qcom/qdsp6/audioreach.
  	case MODULE_ID_WR_SHARED_MEM_EP:
  	case MODULE_ID_SH_MEM_PULL_MODE:
  		rc = audioreach_shmem_set_media_format(graph, module, cfg);
-diff -ruN a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.h
---- a/sound/soc/qcom/qdsp6/audioreach.h	2026-09-14 13:41:11.000000000 +0200
-+++ b/sound/soc/qcom/qdsp6/audioreach.h	2026-09-29 22:06:36.490141332 +0200
-@@ -22,6 +22,8 @@
+diff --git a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.h
+index 587f14c..1bf5cc5 100644
+--- a/sound/soc/qcom/qdsp6/audioreach.h
++++ b/sound/soc/qcom/qdsp6/audioreach.h
+@@ -22,6 +22,8 @@ struct q6apm_graph;
  #define MODULE_ID_PLACEHOLDER_DECODER	0x07001009
  #define MODULE_ID_I2S_SINK		0x0700100A
  #define MODULE_ID_I2S_SOURCE		0x0700100B
@@ -511,7 +518,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.
  #define MODULE_ID_SAL			0x07001010
  #define MODULE_ID_MFC			0x07001015
  #define MODULE_ID_DATA_LOGGING		0x0700101A
-@@ -539,11 +541,60 @@
+@@ -541,6 +543,10 @@ struct param_id_i2s_intf_cfg {
  #define I2S_SD1				2
  #define I2S_SD2				3
  #define I2S_SD3				4
@@ -522,7 +529,9 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.
  
  #define PORT_ID_I2S_INPUT		2
  #define PORT_ID_I2S_OUPUT		1
- #define I2S_STACK_SIZE			2048
+@@ -614,6 +620,51 @@ struct param_id_hw_ep_frame_duration {
+ 	uint32_t max_normalized_frame_dur_us;
+ } __packed;
  
 +#define PARAM_ID_TDM_INTF_CFG			0x0800101B
 +#define PARAM_ID_TDM_LANE_CFG			0x0800106A
@@ -572,7 +581,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.
  #define PARAM_ID_DISPLAY_PORT_INTF_CFG		0x08001154
  
  struct param_id_display_port_intf_cfg {
-@@ -562,11 +613,29 @@
+@@ -632,11 +683,29 @@ struct param_id_hw_ep_mf {
  } __packed;
  
  #define PARAM_ID_HW_EP_FRAME_SIZE_FACTOR	0x08001018
@@ -602,7 +611,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.
  #define APM_CONTAINER_PROP_ID_PARENT_CONTAINER_ID	0x080010CB
  
  struct apm_cont_prop_id_parent_container  {
-@@ -900,6 +969,7 @@
+@@ -987,6 +1056,7 @@ struct audioreach_module_config {
  	u32	sample_rate;
  	u16	bit_width;
  	u16	bits_per_sample;
@@ -610,29 +619,22 @@ diff -ruN a/sound/soc/qcom/qdsp6/audioreach.h b/sound/soc/qcom/qdsp6/audioreach.
  
  	u16	data_format;
  	u16	num_channels;
-diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
---- a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c	2026-09-29 22:06:36.414985324 +0200
-+++ b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c	2026-09-29 22:08:33.956841575 +0200
-@@ -3,6 +3,7 @@
- 
- #include <dt-bindings/sound/qcom,q6dsp-lpass-ports.h>
- #include <linux/err.h>
-+#include <linux/clk.h>
- #include <linux/init.h>
- #include <linux/module.h>
- #include <linux/device.h>
-@@ -17,6 +18,7 @@
- #include "q6apm.h"
+diff --git a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
+index 0eed0cc..75e722b 100644
+--- a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
++++ b/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c
+@@ -20,6 +20,7 @@
+ #include "q6prm.h"
  
  #define AUDIOREACH_BE_PCM_BASE	16
 +#define Y700_SEC_TDM_BCLK_RATE	12288000
  
- struct q6apm_lpass_dai_data {
- 	struct q6apm_graph *graph[APM_PORT_MAX];
-@@ -24,8 +26,21 @@
- 	bool is_prepared[APM_PORT_MAX];
+ struct q6apm_dai_priv_data {
+ 	struct clk *mclk;
+@@ -34,6 +35,13 @@ struct q6apm_lpass_dai_data {
  	bool is_restored[APM_PORT_MAX];
  	struct audioreach_module_config module_config[APM_PORT_MAX];
+ 	struct q6apm_dai_priv_data priv[APM_PORT_MAX];
 +	struct clk *sec_tdm_ibit_clk;
 +	struct clk *sec_tdm_ebit_clk;
 +	struct clk *sec_mi2s_ibit_clk;
@@ -641,6 +643,11 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
 +	struct clk *lpass_dcodec_clk;
 +	bool sec_tdm_clks_enabled;
  };
+ 
+ static void q6apm_lpass_dai_disable_clocks(struct q6apm_lpass_dai_data *dai_data, int id)
+@@ -67,6 +75,12 @@ static void q6apm_lpass_dai_put_clocks(struct q6apm_lpass_dai_data *dai_data)
+ 	}
+ }
  
 +static struct clk *q6apm_lpass_y700_sec_ibit_clk(struct q6apm_lpass_dai_data *dai_data,
 +						 int dai_id)
@@ -651,11 +658,11 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
  static int q6dma_set_channel_map(struct snd_soc_dai *dai,
  				 unsigned int tx_num,
  				 const unsigned int *tx_ch_mask,
-@@ -98,6 +113,174 @@
+@@ -139,6 +153,174 @@ static int q6dma_set_channel_map(struct snd_soc_dai *dai,
  	return 0;
  }
  
-+static int q6tdm_set_tdm_slot(struct snd_soc_dai *dai,
++static int q6tdm_y700_set_tdm_slot(struct snd_soc_dai *dai,
 +			      unsigned int tx_mask,
 +			      unsigned int rx_mask,
 +			      int slots, int slot_width)
@@ -750,7 +757,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
 +	return 0;
 +}
 +
-+static int q6tdm_set_channel_map(struct snd_soc_dai *dai,
++static int q6tdm_y700_set_channel_map(struct snd_soc_dai *dai,
 +				 unsigned int tx_num, const unsigned int *tx_slot,
 +				 unsigned int rx_num, const unsigned int *rx_slot)
 +{
@@ -826,7 +833,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
  static int q6hdmi_hw_params(struct snd_pcm_substream *substream,
  			    struct snd_pcm_hw_params *params, struct snd_soc_dai *dai)
  {
-@@ -143,6 +326,44 @@
+@@ -184,6 +366,44 @@ static int q6dma_hw_params(struct snd_pcm_substream *substream,
  	cfg->num_channels = channels;
  	audioreach_set_default_channel_mapping(cfg->channel_map, channels);
  
@@ -842,7 +849,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
 +	return 0;
 +}
 +
-+static int q6tdm_hw_params(struct snd_pcm_substream *substream,
++static int q6tdm_y700_hw_params(struct snd_pcm_substream *substream,
 +			   struct snd_pcm_hw_params *params,
 +			   struct snd_soc_dai *dai)
 +{
@@ -871,7 +878,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
  	return 0;
  }
  
-@@ -164,6 +385,42 @@
+@@ -205,6 +425,42 @@ static void q6apm_lpass_dai_shutdown(struct snd_pcm_substream *substream, struct
  	}
  	dai_data->is_prepared[dai->id] = false;
  	dai_data->is_restored[dai->id] = false;
@@ -914,7 +921,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
  }
  
  static int q6apm_lpass_dai_trigger(struct snd_pcm_substream *substream, int cmd,
-@@ -184,7 +441,8 @@
+@@ -225,7 +481,8 @@ static int q6apm_lpass_dai_trigger(struct snd_pcm_substream *substream, int cmd,
  		if (!dai_data->is_port_started[dai->id]) {
  			ret = q6apm_graph_start(dai_data->graph[dai->id]);
  			if (ret < 0)
@@ -924,7 +931,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
  			else
  				dai_data->is_port_started[dai->id] = true;
  		}
-@@ -245,6 +503,12 @@
+@@ -286,6 +543,12 @@ static int q6apm_lpass_dai_prepare(struct snd_pcm_substream *substream, struct s
  	int graph_id = dai->id;
  	int rc;
  
@@ -937,7 +944,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
  	/* Stopping a just-restored port drops BCLK while codecs may be starting */
  	if (dai_data->is_restored[dai->id]) {
  		dai_data->is_restored[dai->id] = false;
-@@ -292,6 +556,13 @@
+@@ -333,6 +596,13 @@ static int q6apm_lpass_dai_startup(struct snd_pcm_substream *substream, struct s
  	struct q6apm_lpass_dai_data *dai_data = dev_get_drvdata(dai->dev);
  	struct q6apm_graph *graph;
  	int graph_id = dai->id;
@@ -951,33 +958,65 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
  
  	if (substream->stream == SNDRV_PCM_STREAM_CAPTURE) {
  		graph = q6apm_graph_open(dai->dev, NULL, dai->dev, graph_id, substream->stream);
-@@ -329,12 +600,24 @@
+@@ -474,7 +744,8 @@ static const struct snd_soc_dai_ops q6i2s_ops = {
  	.prepare	= q6apm_lpass_dai_prepare,
- 	.startup	= q6apm_lpass_dai_startup,
- 	.shutdown	= q6apm_lpass_dai_shutdown,
+ 	.startup	= q6i2s_dai_startup,
+ 	.shutdown	= q6i2s_lpass_dai_shutdown,
 -	.set_channel_map  = q6dma_set_channel_map,
 +	.set_channel_map  = q6i2s_set_channel_map,
 +	.set_tdm_slot	= q6i2s_set_tdm_slot,
  	.hw_params        = q6dma_hw_params,
  	.set_fmt	= q6i2s_set_fmt,
+ 	.set_sysclk	= q6i2s_set_sysclk,
+@@ -490,12 +761,45 @@ static const struct snd_soc_dai_ops q6hdmi_ops = {
  	.trigger	= q6apm_lpass_dai_trigger,
  };
  
-+static const struct snd_soc_dai_ops q6tdm_ops = {
-+	.prepare	= q6apm_lpass_dai_prepare,
-+	.startup	= q6apm_lpass_dai_startup,
-+	.shutdown	= q6apm_lpass_dai_shutdown,
-+	.set_channel_map = q6tdm_set_channel_map,
-+	.set_tdm_slot	= q6tdm_set_tdm_slot,
-+	.hw_params	= q6tdm_hw_params,
-+	.set_fmt	= q6i2s_set_fmt,
-+	.trigger	= q6apm_lpass_dai_trigger,
-+};
++/*
++ * The TB321FU speaker port keeps its own slot, format and channel map setup:
++ * the AW2308 pair needs a stereo S24 stream in an 8-slot, 32-bit frame.
++ */
++static int q6tdm_dai_hw_params(struct snd_pcm_substream *substream,
++			       struct snd_pcm_hw_params *params, struct snd_soc_dai *dai)
++{
++	if (dai->id == SECONDARY_TDM_RX_0)
++		return q6tdm_y700_hw_params(substream, params, dai);
 +
- static const struct snd_soc_dai_ops q6hdmi_ops = {
++	return q6dma_hw_params(substream, params, dai);
++}
++
++static int q6tdm_dai_set_tdm_slot(struct snd_soc_dai *dai, unsigned int tx_mask,
++				  unsigned int rx_mask, int slots, int slot_width)
++{
++	if (dai->id == SECONDARY_TDM_RX_0)
++		return q6tdm_y700_set_tdm_slot(dai, tx_mask, rx_mask, slots, slot_width);
++
++	return q6tdm_set_tdm_slot(dai, tx_mask, rx_mask, slots, slot_width);
++}
++
++static int q6tdm_dai_set_channel_map(struct snd_soc_dai *dai,
++				     unsigned int tx_num, const unsigned int *tx_slot,
++				     unsigned int rx_num, const unsigned int *rx_slot)
++{
++	if (dai->id != SECONDARY_TDM_RX_0)
++		return -ENOTSUPP;
++
++	return q6tdm_y700_set_channel_map(dai, tx_num, tx_slot, rx_num, rx_slot);
++}
++
+ static const struct snd_soc_dai_ops q6tdm_ops = {
  	.prepare	= q6apm_lpass_dai_prepare,
  	.startup	= q6apm_lpass_dai_startup,
-@@ -418,10 +701,41 @@
+ 	.shutdown	= q6i2s_lpass_dai_shutdown,
+-	.set_tdm_slot	= q6tdm_set_tdm_slot,
+-	.hw_params	= q6dma_hw_params,
++	.set_channel_map = q6tdm_dai_set_channel_map,
++	.set_tdm_slot	= q6tdm_dai_set_tdm_slot,
++	.hw_params	= q6tdm_dai_hw_params,
+ 	.set_fmt	= q6i2s_set_fmt,
+ 	.set_sysclk	= q6i2s_set_sysclk,
+ 	.trigger	= q6apm_lpass_dai_trigger,
+@@ -636,6 +940,36 @@ static int q6apm_lpass_dai_dev_probe(struct platform_device *pdev)
  	if (!dai_data)
  		return -ENOMEM;
  
@@ -1012,17 +1051,13 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6apm-lpass-dais.c b/sound/soc/qcom/qdsp6/q6apm
 +		return PTR_ERR(dai_data->lpass_dcodec_clk);
 +
  	dev_set_drvdata(dev, dai_data);
- 
- 	memset(&cfg, 0, sizeof(cfg));
- 	cfg.q6i2s_ops = &q6i2s_ops;
-+	cfg.q6tdm_ops = &q6tdm_ops;
- 	cfg.q6dma_ops = &q6dma_ops;
- 	cfg.q6hdmi_ops = &q6hdmi_ops;
- 	dais = q6dsp_audio_ports_set_config(dev, &cfg, &num_dais);
-diff -ruN a/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c b/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c
---- a/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c	2026-09-14 13:41:11.000000000 +0200
-+++ b/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c	2026-09-29 22:06:36.490952473 +0200
-@@ -416,7 +416,9 @@
+ 	ret = of_q6apm_parse_dai_data(dev, dai_data);
+ 	if (ret)
+diff --git a/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c b/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c
+index f422346..54eab21 100644
+--- a/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c
++++ b/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c
+@@ -416,7 +416,9 @@ static struct snd_soc_dai_driver q6dsp_audio_fe_dais[] = {
  			.stream_name = "Secondary MI2S Playback",
  			.rates = SNDRV_PCM_RATE_48000 | SNDRV_PCM_RATE_8000 |
  				 SNDRV_PCM_RATE_16000,
@@ -1033,13 +1068,14 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6dsp-lpass-ports.c b/sound/soc/qcom/qdsp6/q6ds
  			.channels_min = 1,
  			.channels_max = 8,
  			.rate_min =     8000,
-diff -ruN a/sound/soc/qcom/qdsp6/q6prm-clocks.c b/sound/soc/qcom/qdsp6/q6prm-clocks.c
---- a/sound/soc/qcom/qdsp6/q6prm-clocks.c	2026-09-14 13:41:11.000000000 +0200
-+++ b/sound/soc/qcom/qdsp6/q6prm-clocks.c	2026-09-29 22:06:36.491138300 +0200
-@@ -42,6 +42,17 @@
- 	Q6PRM_CLK(LPASS_CLK_ID_INT5_MI2S_IBIT),
- 	Q6PRM_CLK(LPASS_CLK_ID_INT6_MI2S_IBIT),
- 	Q6PRM_CLK(LPASS_CLK_ID_QUI_MI2S_OSR),
+diff --git a/sound/soc/qcom/qdsp6/q6prm-clocks.c b/sound/soc/qcom/qdsp6/q6prm-clocks.c
+index b4f9abb..b222fe4 100644
+--- a/sound/soc/qcom/qdsp6/q6prm-clocks.c
++++ b/sound/soc/qcom/qdsp6/q6prm-clocks.c
+@@ -47,6 +47,17 @@ static const struct q6dsp_clk_init q6prm_clks[] = {
+ 	Q6PRM_CLK(LPASS_CLK_ID_MCLK_3),
+ 	Q6PRM_CLK(LPASS_CLK_ID_MCLK_4),
+ 	Q6PRM_CLK(LPASS_CLK_ID_MCLK_5),
 +	Q6PRM_CLK(LPASS_CLK_ID_PRI_TDM_IBIT),
 +	Q6PRM_CLK(LPASS_CLK_ID_PRI_TDM_EBIT),
 +	Q6PRM_CLK(LPASS_CLK_ID_SEC_TDM_IBIT),
@@ -1054,12 +1090,13 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6prm-clocks.c b/sound/soc/qcom/qdsp6/q6prm-clo
  	Q6PRM_CLK(LPASS_CLK_ID_WSA_CORE_MCLK),
  	Q6PRM_CLK(LPASS_CLK_ID_WSA_CORE_NPL_MCLK),
  	Q6PRM_CLK(LPASS_CLK_ID_VA_CORE_MCLK),
-diff -ruN a/sound/soc/qcom/qdsp6/q6prm.h b/sound/soc/qcom/qdsp6/q6prm.h
---- a/sound/soc/qcom/qdsp6/q6prm.h	2026-09-14 13:41:11.000000000 +0200
-+++ b/sound/soc/qcom/qdsp6/q6prm.h	2026-09-29 22:06:36.491381704 +0200
-@@ -52,6 +52,19 @@
- /* Clock ID for QUINARY MI2S OSR CLK  */
- #define Q6PRM_LPASS_CLK_ID_QUI_MI2S_OSR                         0x116
+diff --git a/sound/soc/qcom/qdsp6/q6prm.h b/sound/soc/qcom/qdsp6/q6prm.h
+index cf619ef..549bc70 100644
+--- a/sound/soc/qcom/qdsp6/q6prm.h
++++ b/sound/soc/qcom/qdsp6/q6prm.h
+@@ -66,6 +66,19 @@
+ /* Clock ID for MCLK5 */
+ #define Q6PRM_LPASS_CLK_ID_MCLK_5                                 0x304
  
 +/* TDM clocks */
 +#define Q6PRM_LPASS_CLK_ID_PRI_TDM_IBIT			0x200
@@ -1077,10 +1114,11 @@ diff -ruN a/sound/soc/qcom/qdsp6/q6prm.h b/sound/soc/qcom/qdsp6/q6prm.h
  #define Q6PRM_LPASS_CLK_ID_WSA_CORE_MCLK			0x305
  #define Q6PRM_LPASS_CLK_ID_WSA_CORE_NPL_MCLK			0x306
  
-diff -ruN a/sound/soc/qcom/qdsp6/topology.c b/sound/soc/qcom/qdsp6/topology.c
---- a/sound/soc/qcom/qdsp6/topology.c	2026-09-14 13:41:11.000000000 +0200
-+++ b/sound/soc/qcom/qdsp6/topology.c	2026-09-29 22:06:36.491817948 +0200
-@@ -743,6 +743,9 @@
+diff --git a/sound/soc/qcom/qdsp6/topology.c b/sound/soc/qcom/qdsp6/topology.c
+index aa2ab2b..a67ccca 100644
+--- a/sound/soc/qcom/qdsp6/topology.c
++++ b/sound/soc/qcom/qdsp6/topology.c
+@@ -764,6 +764,9 @@ static int audioreach_widget_i2s_module_load(struct audioreach_module *mod,
  		case AR_TKN_U32_MODULE_WS_SRC:
  			mod->ws_src = le32_to_cpu(mod_elem->value);
  			break;
@@ -1090,7 +1128,7 @@ diff -ruN a/sound/soc/qcom/qdsp6/topology.c b/sound/soc/qcom/qdsp6/topology.c
  		default:
  			break;
  		}
-@@ -804,6 +807,8 @@
+@@ -922,6 +925,8 @@ static int audioreach_widget_load_buffer(struct snd_soc_component *component,
  		break;
  	case MODULE_ID_I2S_SINK:
  	case MODULE_ID_I2S_SOURCE:
@@ -1098,13 +1136,14 @@ diff -ruN a/sound/soc/qcom/qdsp6/topology.c b/sound/soc/qcom/qdsp6/topology.c
 +	case MODULE_ID_TDM_SOURCE:
  		audioreach_widget_i2s_module_load(mod, mod_array);
  		break;
- 	case MODULE_ID_DISPLAY_PORT_SINK:
-diff -ruN a/sound/soc/qcom/sc8280xp.c b/sound/soc/qcom/sc8280xp.c
---- a/sound/soc/qcom/sc8280xp.c	2026-09-29 22:06:36.405073210 +0200
-+++ b/sound/soc/qcom/sc8280xp.c	2026-09-29 22:06:36.492000489 +0200
-@@ -17,6 +17,11 @@
- #include "common.h"
- #include "sdw.h"
+ 	case MODULE_ID_AUDIO_IF_SINK:
+diff --git a/sound/soc/qcom/sc8280xp.c b/sound/soc/qcom/sc8280xp.c
+index 8e9de69..ff0b360 100644
+--- a/sound/soc/qcom/sc8280xp.c
++++ b/sound/soc/qcom/sc8280xp.c
+@@ -102,6 +102,11 @@ struct qcom_snd_soc_common {
+ 	int (*snd_prepare)(struct snd_pcm_substream *substream);
+ };
  
 +#define TDM_BCLK_RATE		12288000
 +#define NUM_TDM_SLOTS		8
@@ -1114,7 +1153,7 @@ diff -ruN a/sound/soc/qcom/sc8280xp.c b/sound/soc/qcom/sc8280xp.c
  struct sc8280xp_snd_data {
  	bool stream_prepared[AFE_PORT_MAX];
  	struct snd_soc_card *card;
-@@ -140,6 +145,24 @@
+@@ -361,6 +366,24 @@ static int sc8280xp_be_hw_params_fixup(struct snd_soc_pcm_runtime *rtd,
  	channels->min = 2;
  	channels->max = 2;
  	switch (cpu_dai->id) {
@@ -1139,8 +1178,8 @@ diff -ruN a/sound/soc/qcom/sc8280xp.c b/sound/soc/qcom/sc8280xp.c
  	case TX_CODEC_DMA_TX_0:
  	case TX_CODEC_DMA_TX_1:
  	case TX_CODEC_DMA_TX_2:
-@@ -179,6 +202,126 @@
- 					   ayaneo_ps2_channels_mapping);
+@@ -404,6 +427,51 @@ static int nord_snd_init(struct snd_soc_pcm_runtime *rtd)
+ 	return 0;
  }
  
 +static int sc8280xp_tdm_snd_hw_params(struct snd_pcm_substream *substream,
@@ -1188,21 +1227,24 @@ diff -ruN a/sound/soc/qcom/sc8280xp.c b/sound/soc/qcom/sc8280xp.c
 +					   channels, tdm_slot_offset);
 +}
 +
-+static int sc8280xp_snd_hw_params(struct snd_pcm_substream *substream,
-+				  struct snd_pcm_hw_params *params)
-+{
-+	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
-+	struct snd_soc_dai *cpu_dai = snd_soc_rtd_to_cpu(rtd, 0);
-+
-+	switch (cpu_dai->id) {
-+	case SECONDARY_MI2S_RX:
-+	case SECONDARY_TDM_RX_0:
+ static int sc8280xp_snd_hw_params(struct snd_pcm_substream *substream,
+ 				  struct snd_pcm_hw_params *params)
+ {
+@@ -429,6 +497,10 @@ static int sc8280xp_snd_hw_params(struct snd_pcm_substream *substream,
+ 			mclk_freq = dai_data->mclk_rate;
+ 	}
+ 
++	/* TB321FU speakers */
++	if (cpu_dai->id == SECONDARY_MI2S_RX || cpu_dai->id == SECONDARY_TDM_RX_0)
 +		return sc8280xp_tdm_snd_hw_params(substream, params);
-+	default:
-+		return 0;
-+	}
-+}
 +
+ 	switch (cpu_dai->id) {
+ 	case PRIMARY_MI2S_RX ... QUATERNARY_MI2S_TX:
+ 	case QUINARY_MI2S_RX ... QUINARY_MI2S_TX:
+@@ -518,6 +590,59 @@ static int ayaneo_ps2_snd_prepare(struct snd_pcm_substream *substream)
+ 					   ayaneo_ps2_channels_mapping);
+ }
+ 
 +static int sc8280xp_tdm_snd_startup(struct snd_pcm_substream *substream)
 +{
 +	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
@@ -1215,13 +1257,6 @@ diff -ruN a/sound/soc/qcom/sc8280xp.c b/sound/soc/qcom/sc8280xp.c
 +	case SECONDARY_TDM_RX_0:
 +		ret = snd_soc_dai_set_fmt(cpu_dai, SND_SOC_DAIFMT_BP_FP);
 +		if (ret < 0)
-+			return ret;
-+
-+		ret = snd_soc_dai_set_sysclk(cpu_dai,
-+					     Q6AFE_LPASS_CLK_ID_SEC_TDM_IBIT,
-+					     TDM_BCLK_RATE,
-+					     SNDRV_PCM_STREAM_PLAYBACK);
-+		if (ret < 0 && ret != -ENOTSUPP)
 +			return ret;
 +
 +		for_each_rtd_codec_dais(rtd, i, codec_dai) {
@@ -1266,14 +1301,12 @@ diff -ruN a/sound/soc/qcom/sc8280xp.c b/sound/soc/qcom/sc8280xp.c
  static int sc8280xp_snd_prepare(struct snd_pcm_substream *substream)
  {
  	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
-@@ -205,8 +348,9 @@
+@@ -558,7 +683,7 @@ static void sc8280xp_snd_exit(struct snd_soc_pcm_runtime *rtd)
  }
  
  static const struct snd_soc_ops sc8280xp_be_ops = {
 -	.startup = sc8280xp_snd_startup,
 +	.startup = sc8280xp_be_startup,
  	.shutdown = sc8280xp_snd_shutdown,
-+	.hw_params = sc8280xp_snd_hw_params,
+ 	.hw_params = sc8280xp_snd_hw_params,
  	.hw_free = sc8280xp_snd_hw_free,
- 	.prepare = sc8280xp_snd_prepare,
- };

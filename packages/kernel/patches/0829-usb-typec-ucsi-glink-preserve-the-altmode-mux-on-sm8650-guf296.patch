@@ -9,9 +9,11 @@ handles the audio accessory port selection.
 Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
 (5df8e852e), UCSI files only.
 ---
---- a/drivers/usb/typec/ucsi/psy.c	2026-10-12 20:31:30.189216537 +0200
-+++ b/drivers/usb/typec/ucsi/psy.c	2026-10-12 20:31:30.152470357 +0200
-@@ -60,6 +60,9 @@
+diff --git a/drivers/usb/typec/ucsi/psy.c b/drivers/usb/typec/ucsi/psy.c
+index c8ebab8..2a90607 100644
+--- a/drivers/usb/typec/ucsi/psy.c
++++ b/drivers/usb/typec/ucsi/psy.c
+@@ -60,6 +60,9 @@ static int ucsi_psy_get_status(struct ucsi_connector *con,
  
  	val->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
  
@@ -21,7 +23,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	if (con->ucsi->version >= UCSI_VERSION_2_0)
  		sink_path_enabled =
  			UCSI_CONSTAT(con, SINK_PATH_STATUS_V2_0) ==
-@@ -79,6 +82,9 @@
+@@ -79,6 +82,9 @@ static int ucsi_psy_get_online(struct ucsi_connector *con,
  			       union power_supply_propval *val)
  {
  	val->intval = UCSI_PSY_OFFLINE;
@@ -31,7 +33,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	if (UCSI_CONSTAT(con, CONNECTED) &&
  	    (UCSI_CONSTAT(con, PWR_DIR) == TYPEC_SINK))
  		val->intval = UCSI_PSY_FIXED_ONLINE;
-@@ -90,6 +96,11 @@
+@@ -90,6 +96,11 @@ static int ucsi_psy_get_voltage_min(struct ucsi_connector *con,
  {
  	u32 pdo;
  
@@ -43,7 +45,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	switch (UCSI_CONSTAT(con, PWR_OPMODE)) {
  	case UCSI_CONSTAT_PWR_OPMODE_PD:
  		pdo = con->src_pdos[0];
-@@ -114,6 +125,11 @@
+@@ -114,6 +125,11 @@ static int ucsi_psy_get_voltage_max(struct ucsi_connector *con,
  	u32 pdo;
  	int max_voltage = 0;
  
@@ -55,7 +57,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	switch (UCSI_CONSTAT(con, PWR_OPMODE)) {
  	case UCSI_CONSTAT_PWR_OPMODE_PD:
  		for (int i = 0; i < con->num_pdos; i++) {
-@@ -146,6 +162,11 @@
+@@ -146,6 +162,11 @@ static int ucsi_psy_get_voltage_now(struct ucsi_connector *con,
  	int index;
  	u32 pdo;
  
@@ -67,7 +69,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	switch (UCSI_CONSTAT(con, PWR_OPMODE)) {
  	case UCSI_CONSTAT_PWR_OPMODE_PD:
  		index = rdo_index(con->rdo);
-@@ -175,7 +196,8 @@
+@@ -175,7 +196,8 @@ static int ucsi_psy_get_current_max(struct ucsi_connector *con,
  	u32 pdo;
  	int max_current = 0;
  
@@ -77,7 +79,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  		val->intval = 0;
  		return 0;
  	}
-@@ -212,7 +234,8 @@
+@@ -212,7 +234,8 @@ static int ucsi_psy_get_current_max(struct ucsi_connector *con,
  static int ucsi_psy_get_current_now(struct ucsi_connector *con,
  				    union power_supply_propval *val)
  {
@@ -87,7 +89,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  		val->intval = 0;
  		return 0;
  	}
-@@ -241,7 +264,8 @@
+@@ -241,7 +264,8 @@ static int ucsi_psy_get_usb_type(struct ucsi_connector *con,
  				 union power_supply_propval *val)
  {
  	val->intval = POWER_SUPPLY_USB_TYPE_C;
@@ -97,21 +99,23 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	    UCSI_CONSTAT(con, PWR_OPMODE) == UCSI_CONSTAT_PWR_OPMODE_PD)
  		val->intval = POWER_SUPPLY_USB_TYPE_PD;
  
-@@ -254,6 +278,11 @@
- 		val->intval = POWER_SUPPLY_CHARGE_TYPE_NONE;
+@@ -255,6 +279,11 @@ static int ucsi_psy_get_charge_type(struct ucsi_connector *con, union power_supp
  		return 0;
  	}
-+
+ 
 +	if (UCSI_CONSTAT(con, PARTNER_TYPE) == UCSI_CONSTAT_PARTNER_TYPE_AUDIO) {
 +		val->intval = POWER_SUPPLY_CHARGE_TYPE_NONE;
 +		return 0;
 +	}
- 
++
  	/* The Battery Charging Cabability Status field is only valid in sink role. */
  	if (UCSI_CONSTAT(con, PWR_DIR) != TYPEC_SINK) {
---- a/drivers/usb/typec/ucsi/ucsi.c	2026-10-12 20:31:30.189427904 +0200
-+++ b/drivers/usb/typec/ucsi/ucsi.c	2026-10-12 20:31:30.163387827 +0200
-@@ -1329,6 +1329,8 @@
+ 		val->intval = POWER_SUPPLY_CHARGE_TYPE_UNKNOWN;
+diff --git a/drivers/usb/typec/ucsi/ucsi.c b/drivers/usb/typec/ucsi/ucsi.c
+index 8c41555..f29c75a 100644
+--- a/drivers/usb/typec/ucsi/ucsi.c
++++ b/drivers/usb/typec/ucsi/ucsi.c
+@@ -1329,6 +1329,8 @@ static void ucsi_unregister_partner(struct ucsi_connector *con)
  static void ucsi_partner_change(struct ucsi_connector *con)
  {
  	enum usb_role u_role = USB_ROLE_NONE;
@@ -120,24 +124,17 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	int ret;
  
  	switch (UCSI_CONSTAT(con, PARTNER_TYPE)) {
-@@ -1356,8 +1358,15 @@
- 			typec_set_mode(con->port, TYPEC_MODE_AUDIO);
- 			break;
- 		default:
--			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB))
-+			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB)) {
-+				preserve_altmode_mux =
-+					(con->ucsi->quirks & UCSI_PRESERVE_ALTMODE_MUX) &&
-+					UCSI_CONSTAT(con, PARTNER_FLAG_ALT_MODE);
-+				if (preserve_altmode_mux)
-+					break;
-+
+@@ -1359,6 +1361,9 @@ static void ucsi_partner_change(struct ucsi_connector *con)
+ 			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB) &&
+ 			    !UCSI_CONSTAT(con, PARTNER_FLAG_ALT_MODE))
  				typec_set_mode(con->port, TYPEC_STATE_USB);
-+			}
++			else if (UCSI_CONSTAT(con, PARTNER_FLAG_USB))
++				preserve_altmode_mux =
++					con->ucsi->quirks & UCSI_PRESERVE_ALTMODE_MUX;
  		}
  
  		if (((con->ucsi->version >= UCSI_VERSION_3_0 &&
-@@ -1371,6 +1380,25 @@
+@@ -1372,6 +1377,25 @@ static void ucsi_partner_change(struct ucsi_connector *con)
  	if (!(UCSI_CONSTAT(con, PARTNER_FLAG_USB)))
  		u_role = USB_ROLE_NONE;
  
@@ -163,7 +160,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	ret = usb_role_switch_set_role(con->usb_role_sw, u_role);
  	if (ret)
  		dev_err(con->ucsi->dev, "con:%d: failed to set usb role:%d\n",
-@@ -1388,6 +1416,9 @@
+@@ -1389,6 +1413,9 @@ static int ucsi_check_connection(struct ucsi_connector *con)
  		return ret;
  	}
  
@@ -173,9 +170,11 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	if (UCSI_CONSTAT(con, CONNECTED)) {
  		if (prev_state)
  			return 0;
---- a/drivers/usb/typec/ucsi/ucsi.h	2026-10-12 20:31:30.189664170 +0200
-+++ b/drivers/usb/typec/ucsi/ucsi.h	2026-10-12 20:31:30.174529223 +0200
-@@ -509,6 +509,9 @@
+diff --git a/drivers/usb/typec/ucsi/ucsi.h b/drivers/usb/typec/ucsi/ucsi.h
+index 140d34e..feb26f8 100644
+--- a/drivers/usb/typec/ucsi/ucsi.h
++++ b/drivers/usb/typec/ucsi/ucsi.h
+@@ -512,6 +512,9 @@ struct ucsi {
  
  /* USB4 connection can imply that USB communcation is supported */
  #define UCSI_USB4_IMPLIES_USB	BIT(2)
@@ -185,8 +184,10 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  };
  
  #define UCSI_MAX_DATA_LENGTH(u) (((u)->version < UCSI_VERSION_2_0) ? 0x10 : 0xff)
---- a/drivers/usb/typec/ucsi/ucsi_glink.c	2026-10-12 20:31:30.189838668 +0200
-+++ b/drivers/usb/typec/ucsi/ucsi_glink.c	2026-10-12 20:31:30.185415263 +0200
+diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
+index 1c64b3a..a9e1cf4 100644
+--- a/drivers/usb/typec/ucsi/ucsi_glink.c
++++ b/drivers/usb/typec/ucsi/ucsi_glink.c
 @@ -11,6 +11,7 @@
  #include <linux/soc/qcom/pdr.h>
  #include <linux/usb/typec_mux.h>
@@ -195,7 +196,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  #include <linux/soc/qcom/pmic_glink.h>
  #include "ucsi.h"
  
-@@ -64,6 +65,11 @@
+@@ -64,6 +65,11 @@ struct pmic_glink_ucsi {
  	struct device *dev;
  
  	struct gpio_desc *port_orientation[PMIC_GLINK_MAX_PORTS];
@@ -207,7 +208,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  
  	struct pmic_glink_client *client;
  
-@@ -81,6 +87,67 @@
+@@ -81,6 +87,67 @@ struct pmic_glink_ucsi {
  	u8 read_buf[UCSI_BUF_V2_SIZE];
  };
  
@@ -275,7 +276,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  static int pmic_glink_ucsi_read(struct ucsi *__ucsi, unsigned int offset,
  				void *val, size_t val_len)
  {
-@@ -129,9 +196,20 @@
+@@ -129,9 +196,20 @@ static int pmic_glink_ucsi_read_cci(struct ucsi *ucsi, u32 *cci)
  	return pmic_glink_ucsi_read(ucsi, UCSI_CCI, cci, sizeof(*cci));
  }
  
@@ -298,7 +299,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  }
  
  static int pmic_glink_ucsi_locked_write(struct pmic_glink_ucsi *ucsi, unsigned int offset,
-@@ -187,6 +265,7 @@
+@@ -187,6 +265,7 @@ static int pmic_glink_ucsi_async_control(struct ucsi *__ucsi, u64 command)
  	int ret;
  
  	mutex_lock(&ucsi->lock);
@@ -306,7 +307,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	ret = pmic_glink_ucsi_locked_write(ucsi, UCSI_CONTROL, &command, sizeof(command));
  	mutex_unlock(&ucsi->lock);
  
-@@ -207,9 +286,43 @@
+@@ -207,9 +286,43 @@ static void pmic_glink_ucsi_update_connector(struct ucsi_connector *con)
  static void pmic_glink_ucsi_connector_status(struct ucsi_connector *con)
  {
  	struct pmic_glink_ucsi *ucsi = ucsi_get_drvdata(con->ucsi);
@@ -351,7 +352,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  		typec_set_orientation(con->port, TYPEC_ORIENTATION_NONE);
  		return;
  	}
-@@ -371,6 +484,7 @@
+@@ -375,6 +488,7 @@ static void pmic_glink_ucsi_destroy(void *data)
  static unsigned long quirk_sc8180x = UCSI_NO_PARTNER_PDOS;
  static unsigned long quirk_sc8280xp = UCSI_NO_PARTNER_PDOS | UCSI_DELAY_DEVICE_PDOS;
  static unsigned long quirk_sm8450 = UCSI_DELAY_DEVICE_PDOS;
@@ -359,7 +360,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  static unsigned long quirk_x1e80100 = UCSI_DELAY_DEVICE_PDOS | UCSI_USB4_IMPLIES_USB;
  
  static const struct of_device_id pmic_glink_ucsi_of_quirks[] = {
-@@ -381,6 +495,7 @@
+@@ -385,6 +499,7 @@ static const struct of_device_id pmic_glink_ucsi_of_quirks[] = {
  	{ .compatible = "qcom,sc8280xp-pmic-glink", .data = &quirk_sc8280xp, },
  	{ .compatible = "qcom,sm8350-pmic-glink", .data = &quirk_sc8180x, },
  	{ .compatible = "qcom,sm8450-pmic-glink", .data = &quirk_sm8450, },
@@ -367,7 +368,7 @@ Taken from https://github.com/GUF296/linux branch TB321FU-7.1.1
  	{ .compatible = "qcom,sm8550-pmic-glink", .data = &quirk_sm8450, },
  	{ .compatible = "qcom,x1e80100-pmic-glink", .data = &quirk_x1e80100, },
  	{}
-@@ -423,6 +538,18 @@
+@@ -427,6 +542,18 @@ static int pmic_glink_ucsi_probe(struct auxiliary_device *adev,
  
  	ucsi_set_drvdata(ucsi->ucsi, ucsi);
  

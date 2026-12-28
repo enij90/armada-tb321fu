@@ -10,9 +10,11 @@ too long: on the dual-DSI DSC TB321FU, 3.7 times, a 92.7 ms frame for a
 Count the lines with the mode's htotal, which goes with its clock;
 INTF_AVR_VTOTAL stays in INTF pixels (lines * INTF htotal).
 
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
+index bee4895..534a288 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_vid.c
-@@ -277,8 +277,15 @@
+@@ -276,8 +276,15 @@ static void dpu_encoder_phys_vid_setup_avr(struct dpu_encoder_phys *phys_enc,
  	    !intf->ops.avr_trigger)
  		return;
  

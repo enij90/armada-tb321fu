@@ -11,6 +11,8 @@ InfoFrame, and the sink stayed in SDR with washed out colours.
 Flag a modeset from the connector atomic_check when either changes.
 
 ---
+diff --git a/drivers/gpu/drm/display/drm_bridge_connector.c b/drivers/gpu/drm/display/drm_bridge_connector.c
+index 81f3e26..45118d6 100644
 --- a/drivers/gpu/drm/display/drm_bridge_connector.c
 +++ b/drivers/gpu/drm/display/drm_bridge_connector.c
 @@ -10,6 +10,7 @@
@@ -21,7 +23,7 @@ Flag a modeset from the connector atomic_check when either changes.
  #include <drm/drm_atomic_state_helper.h>
  #include <drm/drm_bridge.h>
  #include <drm/drm_bridge_connector.h>
-@@ -376,9 +377,31 @@
+@@ -415,9 +416,31 @@ static int drm_bridge_connector_atomic_check(struct drm_connector *connector,
  	struct drm_bridge_connector *bridge_connector =
  		to_drm_bridge_connector(connector);
  

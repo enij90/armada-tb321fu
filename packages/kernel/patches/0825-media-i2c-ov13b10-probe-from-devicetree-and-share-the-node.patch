@@ -12,7 +12,7 @@ the OV13B10 one was identified on 2026-10-10 (chip id 0x560d42) and captures
 at 4208x3120 through CAMSS.
 
 diff --git a/drivers/media/i2c/ov13b10.c b/drivers/media/i2c/ov13b10.c
-index b0d34141a..e262eb245 100644
+index f639a70..e471f6b 100644
 --- a/drivers/media/i2c/ov13b10.c
 +++ b/drivers/media/i2c/ov13b10.c
 @@ -2,6 +2,7 @@
@@ -23,7 +23,7 @@ index b0d34141a..e262eb245 100644
  #include <linux/clk.h>
  #include <linux/delay.h>
  #include <linux/gpio/consumer.h>
-@@ -1585,7 +1586,7 @@ static int ov13b10_check_hwcfg(struct ov13b10 *ov13b)
+@@ -1586,7 +1587,7 @@ static int ov13b10_check_hwcfg(struct ov13b10 *ov13b)
  	return ret;
  }
  
@@ -32,7 +32,7 @@ index b0d34141a..e262eb245 100644
  {
  	struct ov13b10 *ov13b;
  	bool full_power;
-@@ -1678,6 +1679,30 @@ static int ov13b10_probe(struct i2c_client *client)
+@@ -1679,6 +1680,30 @@ static int ov13b10_probe(struct i2c_client *client)
  	return ret;
  }
  
@@ -63,7 +63,7 @@ index b0d34141a..e262eb245 100644
  static void ov13b10_remove(struct i2c_client *client)
  {
  	struct v4l2_subdev *sd = i2c_get_clientdata(client);
-@@ -1705,11 +1730,18 @@ static const struct acpi_device_id ov13b10_acpi_ids[] = {
+@@ -1706,11 +1731,18 @@ static const struct acpi_device_id ov13b10_acpi_ids[] = {
  MODULE_DEVICE_TABLE(acpi, ov13b10_acpi_ids);
  #endif
  

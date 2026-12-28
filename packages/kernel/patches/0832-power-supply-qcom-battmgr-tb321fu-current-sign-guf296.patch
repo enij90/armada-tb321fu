@@ -9,8 +9,10 @@ full. Invert it on this machine only.
 
 Based on GUF296's fix (github.com/GUF296/linux, TB321FU-7.1.1).
 ---
---- a/drivers/power/supply/qcom_battmgr.c	2026-10-13 09:20:48.744607384 +0200
-+++ b/drivers/power/supply/qcom_battmgr.c	2026-10-13 09:21:22.685195172 +0200
+diff --git a/drivers/power/supply/qcom_battmgr.c b/drivers/power/supply/qcom_battmgr.c
+index fc3373e..4d4bddf 100644
+--- a/drivers/power/supply/qcom_battmgr.c
++++ b/drivers/power/supply/qcom_battmgr.c
 @@ -9,6 +9,7 @@
  #include <linux/module.h>
  #include <linux/mutex.h>
@@ -19,7 +21,7 @@ Based on GUF296's fix (github.com/GUF296/linux, TB321FU-7.1.1).
  #include <linux/of_device.h>
  #include <linux/power_supply.h>
  #include <linux/property.h>
-@@ -323,6 +324,9 @@
+@@ -323,6 +324,9 @@ struct qcom_battmgr {
  
  	enum qcom_battmgr_unit unit;
  
@@ -29,7 +31,7 @@ Based on GUF296's fix (github.com/GUF296/linux, TB321FU-7.1.1).
  	int error;
  	struct completion ack;
  
-@@ -1470,6 +1474,8 @@
+@@ -1497,6 +1501,8 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
  			break;
  		case BATT_CURR_NOW:
  			battmgr->status.current_now = le32_to_cpu(resp->intval.value);
@@ -38,7 +40,7 @@ Based on GUF296's fix (github.com/GUF296/linux, TB321FU-7.1.1).
  			break;
  		case BATT_TEMP:
  			val = le32_to_cpu(resp->intval.value);
-@@ -1715,6 +1721,12 @@
+@@ -1742,6 +1748,12 @@ static int qcom_battmgr_probe(struct auxiliary_device *adev,
  	else
  		battmgr->variant = QCOM_BATTMGR_SM8350;
  

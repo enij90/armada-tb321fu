@@ -15,9 +15,11 @@ when both ports have one and leaves them alone when neither has. Do the
 same, and start on C1 so a lone charger on the long side sees the state
 0829 already had there.
 ---
+diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
+index a9e1cf4..af72fc3 100644
 --- a/drivers/usb/typec/ucsi/ucsi_glink.c
 +++ b/drivers/usb/typec/ucsi/ucsi_glink.c
-@@ -283,28 +283,79 @@
+@@ -283,28 +283,79 @@ static void pmic_glink_ucsi_update_connector(struct ucsi_connector *con)
  	con->typec_cap.orientation_aware = true;
  }
  
@@ -107,7 +109,7 @@ same, and start on C1 so a lone charger on the long side sees the state
  	}
  
  	dev_dbg(ucsi->dev,
-@@ -539,7 +590,7 @@
+@@ -543,7 +594,7 @@ static int pmic_glink_ucsi_probe(struct auxiliary_device *adev,
  	ucsi_set_drvdata(ucsi->ucsi, ucsi);
  
  	ucsi->c2_select = devm_gpiod_get_optional(dev, "c2-select",
