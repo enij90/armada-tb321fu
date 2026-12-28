@@ -79,6 +79,9 @@ if ! findmnt -rn "$MNT" >/dev/null; then
     mounted=1
 fi
 
+# Partial copies of an interrupted run take the space the next one needs.
+rm -f "${MNT}"/*.new
+
 slot_id() { cat "${MNT}/.slot-$1.id" 2>/dev/null || true; }
 
 # One-time migration from the install-image layout (Image, initramfs.img,

@@ -12,12 +12,10 @@ mkdir -p /var/roothome
 
 # These GPU and ADSP files are not advertised through MODULE_FIRMWARE.
 # Include them explicitly for drivers that probe before switching root.
+# TB321FU image: no Retroid Pocket Duo firmware (18 MB), see the size check below.
 early_firmware=(
     /usr/lib/firmware/qcom/gen71700_sqe.fw
     /usr/lib/firmware/qcom/gen71700_gmu.bin
-    /usr/lib/firmware/qcom/sm7750/retroidpocket/duo/gen70e00_zap.mbn
-    /usr/lib/firmware/qcom/sm7750/retroidpocket/duo/adsp.mbn
-    /usr/lib/firmware/qcom/sm7750/retroidpocket/duo/adsp_dtb.mbn
 )
 
 # The omitted modules load the ADSP driver early and add 40 MB of laptop firmware.
@@ -25,6 +23,7 @@ dracut \
     --force \
     --no-hostonly \
     --reproducible \
+    --compress "zstd -19 -q -T0" \
     --kver "${KVER}" \
     --add ostree \
     --add armada-splash \
@@ -69,6 +68,15 @@ if ! lsinitrd "${IMG}" | awk '
     }
 ' "${required[@]}"; then
     dracut --list-modules --kver "${KVER}" | grep -i armada || true
+    exit 1
+fi
+
+# The TB321FU boots from a 256 MiB FAT that holds two versions (grub-sync). When
+# a version does not fit the update is silently not booted: fail here instead.
+boot_size=$(( $(stat -c %s "/usr/lib/modules/${KVER}/vmlinuz") + $(stat -c %s "${IMG}") ))
+echo "kernel + initramfs: ${boot_size} bytes"
+if [ "${boot_size}" -gt 124000000 ]; then
+    echo "ERROR: kernel + initramfs over 124 MB, two versions do not fit the TB321FU boot FAT" >&2
     exit 1
 fi
 
