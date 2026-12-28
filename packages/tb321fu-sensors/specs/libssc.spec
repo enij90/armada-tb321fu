@@ -19,8 +19,9 @@ BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(qmi-glib)
 BuildRequires:  pkgconfig(libprotobuf-c)
-BuildRequires:  protobuf-c-compiler
-BuildRequires:  protobuf-compiler
+# Fedora 45 installs protobuf3-c, which obsoletes protobuf-c.
+BuildRequires:  protobuf3-c-compiler
+BuildRequires:  protobuf3-compiler
 
 %description
 libssc talks QMI over QRTR to the Qualcomm Sensor Core and exposes its
