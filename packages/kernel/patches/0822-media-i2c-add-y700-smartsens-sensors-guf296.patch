@@ -628,10 +628,10 @@ index 0000000..4760f5c
 +#endif /* SC820CS_Y700_REGS_H */
 diff --git a/drivers/media/i2c/y700-smartsens.c b/drivers/media/i2c/y700-smartsens.c
 new file mode 100755
-index 0000000..49d4d45
+index 0000000..228f20a
 --- /dev/null
 +++ b/drivers/media/i2c/y700-smartsens.c
-@@ -0,0 +1,1067 @@
+@@ -0,0 +1,1069 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Minimal Lenovo Y700 SmartSens sensor bring-up driver.
@@ -1110,6 +1110,7 @@ index 0000000..49d4d45
 +}
 +
 +static int y700_ss_set_format(struct v4l2_subdev *sd,
++			      const struct v4l2_subdev_client_info *ci,
 +			      struct v4l2_subdev_state *state,
 +			      struct v4l2_subdev_format *fmt)
 +{
@@ -1141,6 +1142,7 @@ index 0000000..49d4d45
 +}
 +
 +static int y700_ss_get_selection(struct v4l2_subdev *sd,
++				 const struct v4l2_subdev_client_info *ci,
 +				 struct v4l2_subdev_state *state,
 +				 struct v4l2_subdev_selection *sel)
 +{
@@ -1175,7 +1177,7 @@ index 0000000..49d4d45
 +
 +	y700_ss_update_pad_format(y700_ss_cur_mode(to_y700_ss(sd)),
 +				  &fmt.format);
-+	return y700_ss_set_format(sd, state, &fmt);
++	return y700_ss_set_format(sd, NULL, state, &fmt);
 +}
 +
 +static int y700_ss_start_streaming(struct y700_ss *sensor)

@@ -559,10 +559,10 @@ index 0000000..449189e
 +};
 diff --git a/drivers/media/i2c/gc13a0.c b/drivers/media/i2c/gc13a0.c
 new file mode 100644
-index 0000000..6dda240
+index 0000000..44fdb42
 --- /dev/null
 +++ b/drivers/media/i2c/gc13a0.c
-@@ -0,0 +1,884 @@
+@@ -0,0 +1,886 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * V4L2 subdev driver for the GalaxyCore GC13A0 image sensor
@@ -826,6 +826,7 @@ index 0000000..6dda240
 +}
 +
 +static int gc13a0_set_format(struct v4l2_subdev *sd,
++			     const struct v4l2_subdev_client_info *ci,
 +			     struct v4l2_subdev_state *state,
 +			     struct v4l2_subdev_format *fmt)
 +{
@@ -858,6 +859,7 @@ index 0000000..6dda240
 +}
 +
 +static int gc13a0_get_selection(struct v4l2_subdev *sd,
++				const struct v4l2_subdev_client_info *ci,
 +				struct v4l2_subdev_state *state,
 +				struct v4l2_subdev_selection *sel)
 +{
@@ -892,7 +894,7 @@ index 0000000..6dda240
 +		},
 +	};
 +
-+	gc13a0_set_format(sd, state, &fmt);
++	gc13a0_set_format(sd, NULL, state, &fmt);
 +
 +	return 0;
 +}
