@@ -1160,17 +1160,6 @@
 		led-max-microamp = <500000>;
 		flash-max-microamp = <2000000>;
 		flash-max-timeout-us = <1280000>;
-		function-enumerator = <0>;
-	};
-
-	pm8550_flash_white: led-1 {
-		function = LED_FUNCTION_FLASH;
-		color = <LED_COLOR_ID_WHITE>;
-		led-sources = <2>, <3>;
-		led-max-microamp = <500000>;
-		flash-max-microamp = <2000000>;
-		flash-max-timeout-us = <1280000>;
-		function-enumerator = <1>;
 	};
 };
 
@@ -1756,7 +1745,7 @@
 		dovdd-supply = <&cam_ldo3_1p8>;
 		dvdd-supply = <&cam_ldo1_1p2>;
 		lens-focus = <&gc13a0_vcm>;
-		flash-leds = <&pm8550_flash_yellow &pm8550_flash_white>;
+		flash-leds = <&pm8550_flash_yellow>;
 
 		orientation = <1>;
 		rotation = <0>;
