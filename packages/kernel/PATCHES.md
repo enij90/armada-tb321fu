@@ -1057,6 +1057,11 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   upstream: not yet sent
   notes: Follow-up to 0818. On SM8650 an unrotated upscaled layer split over two pipes (1080p UI on a 1440p144 DP monitor) showed a broken column at the mixer seam with the default horizontal preload of 4; 7 removes it (registers held live, then this kernel on the tablet). Limited to scaler version 3.3.
 
+- `patches/0859-input-touchscreen-nt36523-clear-the-event-workqueue-at-shutdown.patch`
+  source: armada
+  upstream: not applicable (driver from patch 0806)
+  notes: Fixes 0806. The TB321FU touch driver left a destroyed workqueue behind at shutdown and the panel flushed it a moment later; on Linux 7.4 every reboot stopped there.
+
 - `patches/1303-serial-qcom-geni-allow-shorter-rx-dma-transfer.patch`
   source: armada
   upstream: local

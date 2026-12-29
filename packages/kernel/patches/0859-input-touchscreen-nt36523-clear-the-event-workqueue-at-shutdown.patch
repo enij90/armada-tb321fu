@@ -1,0 +1,35 @@
+From: enij90 <226572015+enij90@users.noreply.github.com>
+Subject: [PATCH] input: touchscreen: nt36523: clear the event workqueue at
+ shutdown
+
+nvt_ts_shutdown() destroys event_wq but leaves the pointer set. The display
+controller shuts down after the SPI devices, unprepares the panel, and
+nt36xxx_panel_unpreparing() then flushes the freed workqueue. That went
+unnoticed up to Linux 7.2; with the per-node flush lists of 7.4 every reboot
+stops there with the screen dark and the backlight on.
+
+Clear the pointer, which nt36xxx_panel_unpreparing() already checks.
+
+---
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -1725,6 +1725,8 @@ static void nvt_ts_remove(struct spi_device *client)
+ 
+ static void nvt_ts_shutdown(struct spi_device *client)
+ {
++	struct workqueue_struct *wq = ts->event_wq;
++
+ 	NVT_LOG("Shutdown driver...\n");
+ 
+ 	nvt_irq_enable(false);
+@@ -1734,7 +1736,9 @@ static void nvt_ts_shutdown(struct spi_device *client)
+ 		NVT_ERR("Error occurred while unregistering drm_notifier.\n");
+ #endif
+ 
+-	destroy_workqueue(ts->event_wq);
++	/* The panel shuts down later and still calls nt36xxx_panel_unpreparing(). */
++	ts->event_wq = NULL;
++	destroy_workqueue(wq);
+ 
+ #if NVT_TOUCH_ESD_PROTECT
+ 	if (nvt_esd_check_wq) {

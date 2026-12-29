@@ -343,6 +343,7 @@
 0854-drm-msm-dp-ycbcr-output-parameter.patch
 0855-drm-msm-dp-peripheral-flush-for-hdr-and-colorimetry-sdps.patch
 0857-drm-msm-dpu-preload-seven-pixels-in-the-qseed-3-3-scaler-without-rotation.patch
+0859-input-touchscreen-nt36523-clear-the-event-workqueue-at-shutdown.patch
 0830-backlight-ktz8866-use-linear-mapping-and-ignore-the-pwm-input.patch
 0831-ASoC-aw882xx-speaker-volume-with-a-linear-db-curve.patch
 0832-power-supply-qcom-battmgr-tb321fu-current-sign-guf296.patch
