@@ -60,40 +60,45 @@ adaptive brightness, the three cameras and the Legion G9 controller.
 
 This update:
 
-- **Legion G7** controller recognised next to the G9: with the patched G7 firmware (130.50)
-  L4/R4 are back paddles in Steam, M opens Quick Access and Screenshot takes a Steam
-  screenshot (tested by OolaaPleur). If you installed the G7 profile by hand, remove its
-  files from `/etc/inputplumber`.
-- **Volume keys follow the screen rotation** in Desktop Mode: the top or right key always
-  raises the volume (by OolaaPleur, #18).
-- **P3 colour profile** for the panel in Desktop Mode, set once at the first login: sRGB
-  colours are no longer oversaturated and HDR/P3 content gets the full gamut.
-- A USB-C device with its own power delivery (phone, Legion G7) on the short-side port keeps
-  its data connection when a charger is plugged into the long side (#15).
-- Screen rotation no longer stays dead after boot when the sensor core starts late (#21).
-- Desktop Mode: the screen turns on at the first press of the power key after sleep (#17).
-- An interrupted suspend no longer hangs the tablet.
-- **Armada upstream updates up to December 18:**
-  - USB-C and DisplayPort: fixes for unplugging, resume and DisplayPort-only connections;
-  - gamescope: with a rotated game only the overlays are composited, HDR tone mapping no
-    longer turns the frame black at some peak brightness values, HDR video for apps that
-    support it (Plezy, now in Armada Store);
-  - Armada Proton 11.0-20261203-7: Gunfire Reborn, Mafia III and XCOM start or no longer
-    exit, 32-bit games no longer hang, faster loading in some games;
-  - Turnip flush fix, newer LSFG-VK and Vela from Armada Store, any Steam compatibility tool
-    installable from there;
-  - Machlator 0.4.58 (macOS games, with Baldur's Gate 3 and Hades II) and its Steam Cloud sync;
-  - Azahar RF in Armada Emulation, LDAC Bluetooth audio, desktop brightness independent
-    from Game Mode.
+- **Linux 7.4 and Fedora 45**, with Mesa 26.3.1 and KDE Plasma 6.8.4. The tablet's camera
+  and sensor support is ported to both, and the boot partition still holds two versions.
+- **If you use Vela**, update it after this update: older NPU packages only load on Fedora 44.
+- **Heroic is no longer part of the image**: install it from Armada Store. Games and settings
+  are kept.
+- The broken column in the middle of scaled USB-C displays is fixed. It was listed under
+  November 26, but the fix was missing from the builds until now.
+- The flashlight in Plasma Mobile's quick settings works (#22).
+- Builds fetch steamos-manager with git, because Valve's server refuses archive downloads.
+- **Armada upstream updates up to December 28:**
+  - Desktop Mode: the controller works as a mouse when Steam is closed, a new on-screen
+    keyboard with larger keys and an extra row (Esc, Tab, Ctrl, Alt, arrows), the same look
+    in Plasma Desktop and Plasma Mobile;
+  - Steam: current ARM64 client, first-time setup finishes without a reboot, Community
+    Layouts show Steam Deck layouts;
+  - Game Mode: stays up when a game runs out of memory, Firefox works with touch and
+    fullscreen video, colour filters no longer turn the screen black, launch options can
+    scale desktop apps with `%scale%`;
+  - Proton: programs no longer hang when closing, DLLs left empty by a crash are copied
+    again, FEX 2612.1. Proton CachyOS moved to Armada Store, and games whose Proton is
+    missing stay launchable;
+  - Lepton 3.3 for Android games, Machlator 0.5.74, AppImage emulators no longer crash when
+    closed from Steam;
+  - Armada Store: controller navigation, app descriptions, Nexus Launcher and Aparejo added,
+    Quiver Launcher removed; Armada Emulation 0.1.4;
+  - updates that do not fit on the disk are refused before the download, and a failed one no
+    longer changes the update channel;
+  - fixes for video decoder and FastRPC (Vela) crashes that could freeze the system or stall
+    shutdown, video encoding and decoding fixes, less memory used by small programs;
+  - fixes for other devices (Odin 3, Thor, Retroid Pocket 5, Flip 2 and Duo).
 
-Previous updates: December 10, charging while switched off, Charging Mode (Fast, Slow,
-Bypass) and USB Ethernet docks; December 1, charge limit kept across restarts, cameras in apps and on
-units with the WL2868C chip, camera colours from the Android tuning, GPU up to 903 MHz;
-November 26, Flip Screen in Armada Control, the broken column on scaled
-USB-C displays fixed, hardware video decoding through VA-API and WireGuard VPN support;
-November 18, the long-side USB-C port at USB 3 speed, HDR, DSC and HBR3 on USB-C displays,
-Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed in the
-[releases](https://github.com/enij90/armada-tb321fu/releases).
+Previous updates: December 18, Legion G7 controller, volume keys that follow the screen
+rotation and the P3 colour profile in Desktop Mode; December 10, charging while switched off,
+Charging Mode (Fast, Slow, Bypass) and USB Ethernet docks; December 1, charge limit kept across
+restarts, cameras in apps and on units with the WL2868C chip, camera colours from the Android
+tuning, GPU up to 903 MHz; November 26, Flip Screen in Armada Control, hardware video decoding
+through VA-API and WireGuard VPN support; November 18, the long-side USB-C port at USB 3 speed,
+HDR, DSC and HBR3 on USB-C displays, Mesa 26.3.0 and KDE Plasma 6.8.3. Older changes are listed
+in the [releases](https://github.com/enij90/armada-tb321fu/releases).
 
 ## Known issues
 
