@@ -5,6 +5,7 @@
 
 /dts-v1/;
 
+#include <dt-bindings/input/gpio-keys.h>
 #include <dt-bindings/leds/common.h>
 #include <dt-bindings/regulator/qcom,rpmh-regulator.h>
 #include <dt-bindings/phy/phy.h>
@@ -54,6 +55,28 @@
 			gpios = <&pm8550_gpios 6 GPIO_ACTIVE_LOW>;
 			debounce-interval = <15>;
 			linux,can-disable;
+			wakeup-source;
+		};
+	};
+
+	/*
+	 * Folio case magnet. Android reads this hall sensor (ROHM BU52053NVX)
+	 * through the sensor DSP; the GPIO is dri_irq_num in
+	 * lanai_bu52053nvx_0_kirby.json. Low with the case closed.
+	 */
+	gpio-keys-lid {
+		compatible = "gpio-keys";
+
+		pinctrl-0 = <&hall_lid_default>;
+		pinctrl-names = "default";
+
+		hall-lid-sensor {
+			label = "Hall Lid Sensor";
+			gpios = <&tlmm 65 GPIO_ACTIVE_LOW>;
+			linux,input-type = <EV_SW>;
+			linux,code = <SW_LID>;
+			linux,can-disable;
+			wakeup-event-action = <EV_ACT_DEASSERTED>;
 			wakeup-source;
 		};
 	};
@@ -1385,6 +1408,13 @@
 			function = "gpio";
 			bias-pull-down;
 		};
+	};
+
+	hall_lid_default: hall-lid-default-state {
+		pins = "gpio65";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
 	};
 
 	disp0_reset_n_active: disp0-reset-n-active-state {
